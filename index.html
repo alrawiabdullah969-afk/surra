@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4a0f14">
+<title>السُّرّة الإلكترونية - مندي اليمن</title>
+<style>
+:root{--maroon:#631317;--dark:#2f1111;--peach:#fcc89b;--bg:#fbf3ea;--card:#fff;--text:#2f1111;--red:#c62828;--green:#2e7d32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px}
+header{background:linear-gradient(135deg,var(--maroon),var(--dark));color:var(--peach);padding:8px 14px;display:flex;align-items:center;gap:10px;border-bottom:4px solid var(--peach)}
+header img{height:52px}
+header b{font-size:18px}
+header .sp{flex:1}
+main{max-width:900px;margin:auto;padding:12px}
+.card{background:var(--card);border:1px solid #ecd9c6;border-radius:14px;padding:14px;margin-bottom:12px}
+.card.late{border:3px solid var(--red);background:#fff1f1}
+button{font:inherit;border:0;border-radius:10px;padding:11px 16px;background:var(--maroon);color:var(--peach);cursor:pointer}
+button.alt{background:var(--peach);color:var(--dark)}
+button.big{display:block;width:100%;font-size:20px;padding:16px;margin:8px 0}
+button.sm{padding:6px 10px;font-size:14px}
+input,select,textarea{font:inherit;width:100%;padding:10px;border:1px solid #cfb49c;border-radius:10px;background:#fff;margin:4px 0 10px}
+input[type=checkbox]{width:auto;margin:0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.tabs button{white-space:nowrap}
+.badge{display:inline-block;border-radius:20px;padding:3px 12px;font-size:14px;background:#eee}
+.st-waiting{background:#e3f4e4;color:var(--green)} .st-delivering{background:#fde9d6;color:#9a4b00}
+.st-preparing{background:#fff6cc} .st-returning{background:#e3edfb} .st-break{background:#eee} .st-off{background:#f3f3f3;color:#888}
+.pos{font-size:54px;font-weight:700;color:var(--maroon);text-align:center}
+.muted{color:#8a7468;font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+th,td{border:1px solid #ecd9c6;padding:6px;text-align:center}
+th{background:var(--maroon);color:var(--peach)}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:14px;z-index:5}
+#modal>div{background:#fff;border-radius:14px;padding:14px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
+#modal img,#modal video{width:100%;border-radius:10px}
+#busy{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;color:#fff;font-size:20px;z-index:9}
+#toast{position:fixed;bottom:16px;left:16px;right:16px;max-width:500px;margin:auto;background:var(--dark);color:#fff;padding:12px;border-radius:10px;display:none;z-index:10;text-align:center}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--peach);object-fit:cover}
+#qrs{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;text-align:center;margin-top:12px}
+#qrs>div{background:#fff;padding:12px}
+@media print{body *{visibility:hidden}#qrs,#qrs *{visibility:visible}#qrs{position:absolute;top:0;right:0;left:0}#qrs>div{page-break-after:always}}
+</style>
+</head>
+<body>
+<header>
+  <img src="data:image/png;base64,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" alt="مندي اليمن">
+  <b>السُّرّة الإلكترونية</b><span class="sp"></span>
+  <span id="who"></span>
+</header>
+<main id="app"></main>
+<div id="modal"><div id="box"></div></div>
+<div id="busy">لحظة...</div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// ====== خلي هنا رابط الـ Web app مالتك (ينتهي بـ /exec) ======
+const API_URL = 'PUT_YOUR_EXEC_URL_HERE';
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST = {off:'خارج الدوام',waiting:'بالسرة',preparing:'يجهز الطلب',delivering:'بالتوصيل',returning:'راجع',break:'استراحة'};
+const OST = {invoice:'استلم الفاتورة',picked:'بالطريق',delivered:'تم التسليم',failed:'ما تسلم',cancelled:'ملغي'};
+let token = '', ME = null, tab = 'board', timer = null, lastLate = 0, stream = null, rendering = 0;
+try { token = localStorage.getItem('surra_token') || ''; } catch (e) {}
+function setToken(t) { token = t; try { localStorage.setItem('surra_token', t); } catch (e) {} }
+
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 4500); }
+function busy(on) { $('#busy').style.display = on ? 'flex' : 'none'; }
+
+async function api(action, data = {}) {
+  let r;
+  try {
+    // text/plain حتى ما يصير طلب CORS مسبق (Apps Script ما يدعمه)
+    r = await (await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({...data, action, token})})).json();
+  } catch (e) { throw new Error('ماكو اتصال بالنظام، تأكد من النت ومن رابط API_URL'); }
+  if (!r.ok) {
+    if (r.error === 'AUTH') { setToken(''); ME = null; showLogin(); throw new Error('سجّل دخول من جديد'); }
+    throw new Error(r.error);
+  }
+  return r.data;
+}
+async function run(fn) { busy(true); try { await fn(); } catch (e) { toast(e.message); } finally { busy(false); } }
+
+function modal(html) { $('#box').innerHTML = html; $('#modal').style.display = 'flex'; }
+function closeModal() { stopCam(); $('#modal').style.display = 'none'; }
+function stopCam() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+
+/* ===== الصور ===== */
+function pickFile(camera) {
+  return new Promise(res => {
+    const i = document.createElement('input');
+    i.type = 'file'; i.accept = 'image/*'; if (camera) i.capture = camera;
+    i.onchange = () => res(i.files[0]);
+    i.click();
+  });
+}
+function loadImg(file) {
+  return new Promise((res, rej) => {
+    const im = new Image(), u = URL.createObjectURL(file);
+    im.onload = () => { URL.revokeObjectURL(u); res(im); };
+    im.onerror = () => rej(new Error('الصورة ما انقرت'));
+    im.src = u;
+  });
+}
+function draw(im, max) {
+  const k = Math.min(1, max / Math.max(im.width, im.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+  return c;
+}
+/** ضغط لحوالي 100 كيلوبايت */
+async function compress(file) {
+  const im = await loadImg(file);
+  let max = 1280, q = .8, out;
+  for (let n = 0; n < 12; n++) {
+    out = draw(im, max).toDataURL('image/jpeg', q);
+    if (out.length * .75 <= 105000) break;
+    if (q > .45) q -= .1; else max = Math.round(max * .8);
+  }
+  return out;
+}
+
+/* ===== الموقع والباركود ===== */
+function getLoc() {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error('الجهاز ما يدعم الموقع'));
+    navigator.geolocation.getCurrentPosition(
+      p => res({lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy}),
+      () => rej(new Error('ما انقرا الموقع. شغّل الـ GPS واسمح للمتصفح')),
+      {enableHighAccuracy: true, timeout: 15000, maximumAge: 0});
+  });
+}
+function decode(canvas) {
+  const d = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+  const r = window.jsQR && jsQR(d.data, d.width, d.height);
+  return r ? r.data : '';
+}
+function scan() {
+  return new Promise(async res => {
+    modal(`<h3>وجّه الكاميرا على الباركود</h3><video id="v" playsinline muted></video>
+      <button class="big alt" id="shot">صوّر الباركود بدالها</button><button class="big" id="cancel">إلغاء</button>`);
+    let done = false;
+    const finish = v => { if (done) return; done = true; closeModal(); res(v); };
+    $('#cancel').onclick = () => finish('');
+    $('#shot').onclick = async () => {
+      const f = await pickFile('environment');
+      const code = f ? decode(draw(await loadImg(f), 1000)) : '';
+      if (code) finish(code); else toast('ما انقرا الباركود، جرّب مرة ثانية');
+    };
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}});
+      if (done) return s.getTracks().forEach(t => t.stop());
+      stream = s;
+      const v = $('#v'); v.srcObject = s; await v.play();
+      const tick = () => {
+        if (done) return;
+        if (v.videoWidth) { const code = decode(draw(vframe(v), 640)); if (code) return finish(code); }
+        setTimeout(tick, 250);
+      };
+      tick();
+    } catch (e) { toast('الكاميرا المباشرة ما فتحت، استخدم زر التصوير'); }
+  });
+}
+function vframe(v) {
+  const c = document.createElement('canvas');
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext('2d').drawImage(v, 0, 0);
+  return c;
+}
+
+/* ===== الدخول ===== */
+function showLogin() {
+  clearInterval(timer); $('#who').innerHTML = '';
+  $('#app').innerHTML = `<div class="card" style="max-width:380px;margin:30px auto"><h2>تسجيل الدخول</h2>
+    <form id="f"><input id="u" placeholder="اسم المستخدم" autocomplete="username" required>
+    <input id="p" type="password" placeholder="كلمة السر" autocomplete="current-password" required>
+    <button class="big">دخول</button></form></div>`;
+  $('#f').onsubmit = e => { e.preventDefault(); run(async () => {
+    const r = await api('login', {username: $('#u').value, password: $('#p').value});
+    setToken(r.token); await start();
+  }); };
+}
+async function start() {
+  ME = await api('me');
+  $('#who').innerHTML = `${esc(ME.user.name)} <button class="sm alt" onclick="passForm()">كلمة السر</button> <button class="sm alt" onclick="logout()">خروج</button>`;
+  clearInterval(timer);
+  if (ME.user.role === 'driver') {
+    renderDriver();
+    timer = setInterval(async () => { if ($('#modal').style.display === 'flex' || $('#busy').style.display === 'flex') return; try { ME = await api('me'); renderDriver(); } catch (e) {} }, 30000);
+  } else {
+    tab = tabs()[0]?.[0] || '';
+    renderAdmin();
+    timer = setInterval(() => { if (tab === 'board' && $('#modal').style.display !== 'flex') renderAdmin(); }, 20000);
+  }
+}
+function logout() { run(async () => { await api('logout'); setToken(''); ME = null; showLogin(); }); }
+function passForm() {
+  modal(`<h3>تغيير كلمة السر</h3><input id="o" type="password" placeholder="القديمة"><input id="n" type="password" placeholder="الجديدة (6 على الأقل)">
+    <button class="big" id="ok">حفظ</button><button class="big alt" onclick="closeModal()">إلغاء</button>`);
+  $('#ok').onclick = () => run(async () => { await api('changePassword', {oldPassword: $('#o').value, newPassword: $('#n').value}); closeModal(); toast('تغيرت'); });
+}
+
+/* ===== شاشة السائق ===== */
+function renderDriver() {
+  const u = ME.user, os = ME.orders;
+  const collecting = os.length > 0;
+  let h = `<div class="card" style="text-align:center"><span class="badge st-${u.status}">${ST[u.status]}</span>`;
+  if (u.status === 'waiting') h += `<div class="pos">${ME.position}</div><div>دورك بالسرة</div>`;
+  h += `<div class="muted" style="margin-top:8px">السرة: ${ME.queue.map((n, i) => (i + 1) + '. ' + esc(n)).join(' ، ') || 'فارغة'}</div></div>`;
+  h += os.map(o => `<div class="card ${o.late ? 'late' : ''}">
+    <div class="row"><b>طلب ${esc(o.invoiceNo)}</b><span class="badge">${OST[o.status]}</span>
+    ${o.pickedAt ? `<span>${o.late ? '⚠️ متأخر: ' : ''}${o.minutes} دقيقة</span>` : ''}</div>
+    <button class="big" onclick="orderStep('${o.id}','${o.status === 'invoice' ? 'pickup' : 'deliver'}')">📷 ${o.status === 'invoice' ? 'استلمت الأكل من المطبخ' : 'سلّمت للزبون'}</button>
+    <button class="sm alt" onclick="problemForm('${o.id}')">أكو مشكلة</button></div>`).join('');
+  if (u.status === 'off') h += `<button class="big" onclick="scanDo('checkin')">امسح باركود الحضور</button>`;
+  if (u.status === 'waiting' || collecting) h += `<button class="big ${collecting ? 'alt' : ''}" onclick="newOrder()">📷 ${collecting ? 'إضافة طلب ثاني لنفس المشوار' : 'استلام فاتورة'}</button>`;
+  if (u.status === 'returning' || (u.status === 'delivering' && !collecting)) h += `<button class="big" onclick="scanDo('returnScan')">امسح باركود الباب الخلفي</button>`;
+  if (u.status === 'waiting') h += `<button class="big alt" onclick="act('breakStart')">استراحة</button>`;
+  if (u.status === 'break') h += `<button class="big" onclick="act('breakEnd',true)">رجعت من الاستراحة</button>`;
+  if (['waiting', 'returning', 'break'].includes(u.status)) h += `<button class="big alt" onclick="if(confirm('تريد تنصرف؟'))act('checkout')">انصراف</button>`;
+  $('#app').innerHTML = h;
+}
+function update(data) { ME = data; renderDriver(); toast('تم ✅'); }
+function act(action, needLoc) { run(async () => update(await api(action, needLoc ? {loc: await getLoc()} : {}))); }
+async function scanDo(action) {
+  const qr = await scan();
+  if (qr) run(async () => update(await api(action, {qr, loc: await getLoc()})));
+}
+async function newOrder() {
+  modal(`<h3>فاتورة جديدة</h3><input id="no" inputmode="numeric" placeholder="رقم الفاتورة (اختياري)">
+    <button class="big" id="ok">📷 صوّر الفاتورة</button><button class="big alt" onclick="closeModal()">إلغاء</button>`);
+  $('#ok').onclick = async () => {
+    const no = $('#no').value, f = await pickFile('environment');
+    if (!f) return;
+    closeModal();
+    run(async () => update(await api('newOrder', {photo: await compress(f), invoiceNo: no})));
+  };
+}
+async function orderStep(orderId, action) {
+  const f = await pickFile('environment');
+  if (!f) return toast('الصورة إجبارية');
+  run(async () => {
+    const data = {orderId, photo: await compress(f)};
+    if (action === 'deliver') data.loc = await getLoc().catch(() => null); // الموقع إن أمكن
+    update(await api(action, data));
+  });
+}
+function problemForm(orderId) {
+  let photo = '';
+  modal(`<h3>شنو المشكلة؟</h3><select id="t">${ME.problems.map(p => `<option>${p}</option>`).join('')}</select>
+    <textarea id="n" placeholder="تفاصيل"></textarea><button class="alt" id="ph">إضافة صورة (اختياري)</button>
+    <p class="muted">"لم يستلم" و"لم يسلم" يسدون الطلب.</p>
+    <button class="big" id="ok">إرسال</button><button class="big alt" onclick="closeModal()">إلغاء</button>`);
+  $('#ph').onclick = async () => { const f = await pickFile('environment'); if (f) { photo = await compress(f); $('#ph').textContent = 'انضافت الصورة ✅'; } };
+  $('#ok').onclick = () => run(async () => { const d = await api('problem', {orderId, type: $('#t').value, note: $('#n').value, photo}); closeModal(); update(d); });
+}
+
+/* ===== شاشة الإدارة ===== */
+const can = p => ME.user.perms.includes(p);
+function tabs() {
+  return [['board','اللوحة','board'],['orders','الطلبات','orders'],['log','السجل','reports'],['report','التقارير','reports'],['users','المستخدمين','users'],['settings','الإعدادات','settings']].filter(t => can(t[2]));
+}
+function go(t) { tab = t; renderAdmin(); }
+async function renderAdmin() {
+  if (!$('#view')) $('#app').innerHTML = '<div class="tabs" id="tabs"></div><div id="view"></div>';
+  $('#tabs').innerHTML = tabs().map(t => `<button class="${t[0] === tab ? '' : 'alt'}" onclick="go('${t[0]}')">${t[1]}</button>`).join('');
+  if (!tab) return $('#view').innerHTML = '<div class="card">ما عندك أي صلاحية بعد.</div>';
+  const mine = ++rendering, t = tab;
+  if ($('#view').dataset.tab !== t) { $('#view').innerHTML = '<div class="card">دا يحمّل...</div>'; $('#view').dataset.tab = t; }
+  try { await VIEWS[t](() => mine === rendering); } catch (e) { toast(e.message); }
+}
+function show(fresh, html) { if (fresh()) $('#view').innerHTML = html; }
+const photoLinks = o => Object.entries(o.photos).filter(p => p[1]).map(p => `<button class="sm alt" onclick="viewPhoto('${esc(p[1])}')">صورة ${p[0]}</button>`).join(' ');
+const mapLink = o => o.lat ? ` <a target="_blank" rel="noopener" href="https://maps.google.com/?q=${encodeURIComponent(o.lat + ',' + o.lng)}">📍 موقع التسليم</a>` : '';
+function viewPhoto(id) { run(async () => { const src = await api('photo', {fileId: id}); modal(`<img src="${src}"><button class="big" onclick="closeModal()">إغلاق</button>`); }); }
+function beep() {
+  try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(); o.connect(a.destination); o.frequency.value = 880; o.start(); o.stop(a.currentTime + .6); } catch (e) {}
+}
+function orderCard(o, withName) {
+  return `<div class="card ${o.late && !o.deliveredAt && ['picked'].includes(o.status) ? 'late' : ''}">
+    <div class="row">${withName ? `<b>${esc(o.name)}</b>` : ''}<span>طلب ${esc(o.invoiceNo)}</span><span class="badge">${OST[o.status]}</span>
+    ${o.pickedAt ? `<span>${o.late ? '⚠️ ' : ''}${o.minutes} دقيقة</span>` : ''}${mapLink(o)}</div>
+    <div class="muted"><bdi dir="ltr">${esc(o.createdAt)}</bdi> ${o.note ? '— ' + esc(o.note) : ''}</div>
+    <div class="row">${photoLinks(o)} ${['invoice','picked'].includes(o.status) && can('orders') ? `<button class="sm" onclick="cancelOrder('${o.id}')">إلغاء الطلب</button>` : ''}</div></div>`;
+}
+function cancelOrder(orderId) { const reason = prompt('سبب الإلغاء؟'); if (reason !== null) run(async () => { await api('closeOrder', {orderId, reason}); renderAdmin(); }); }
+function forceOff(userId) { if (confirm('تسجيل انصراف لهذا السائق؟')) run(async () => { await api('forceOff', {userId}); renderAdmin(); }); }
+
+const VIEWS = {
+  async board(fresh) {
+    const b = await api('board');
+    const late = b.drivers.flatMap(d => d.orders).filter(o => o.late).length;
+    if (late > lastLate) beep();
+    lastLate = late;
+    const order = {waiting:0, preparing:1, delivering:2, returning:3, break:4, off:5};
+    b.drivers.sort((a, z) => order[a.status] - order[z.status] || a.position - z.position);
+    const count = s => b.drivers.filter(d => d.status === s).length;
+    show(fresh, `<div class="card row">${Object.keys(ST).map(s => `<span class="badge st-${s}">${ST[s]}: ${count(s)}</span>`).join('')}
+      ${late ? `<b style="color:var(--red)">⚠️ طلبات متأخرة: ${late}</b>` : ''}</div>` +
+      (b.drivers.map(d => `<div class="card ${d.orders.some(o => o.late) ? 'late' : ''}"><div class="row">
+        ${d.position ? `<b style="font-size:24px">${d.position}</b>` : ''}<b>${esc(d.name)}</b><span class="badge st-${d.status}">${ST[d.status]}</span>
+        <span class="muted">${esc(d.phone)}</span>
+        ${d.photoId ? `<button class="sm alt" onclick="viewPhoto('${esc(d.photoId)}')">صورته</button>` : ''}
+        ${d.status !== 'off' && !d.orders.length && can('orders') ? `<button class="sm alt" onclick="forceOff('${d.id}')">تسجيل انصراف</button>` : ''}</div>
+        ${d.orders.map(o => orderCard(o)).join('')}</div>`).join('') || '<div class="card">ماكو سواق بعد. أضيفهم من تبويب المستخدمين.</div>'));
+  },
+  async orders(fresh) {
+    const list = await api('orders');
+    show(fresh, list.map(o => orderCard(o, true)).join('') || '<div class="card">ماكو طلبات اليوم.</div>');
+  },
+  async log(fresh) {
+    const list = await api('log');
+    show(fresh, `<div class="scroll"><table><tr><th>الوقت</th><th>السائق</th><th>الحركة</th><th>دقائق</th><th>تفاصيل</th><th>بواسطة</th></tr>
+      ${list.map(l => `<tr><td>${esc(l.at.slice(11))}</td><td>${esc(l.name)}</td><td>${esc(l.action)}</td><td>${esc(l.minutes)}</td><td>${esc(l.details.replace(/ ?\[صورة:[^\]]*\]/, ' 📷'))}</td><td>${esc(l.by)}</td></tr>`).join('')}</table></div>`);
+  },
+  async report(fresh) {
+    if ($('#from')) return;
+    const today = new Date(Date.now() - 5 * 36e5).toLocaleDateString('en-CA', {timeZone: 'Asia/Baghdad'});
+    show(fresh, `<div class="card"><div class="row"><label>من <input type="date" id="from" value="${today}"></label><label>إلى <input type="date" id="to" value="${today}"></label>
+      <button onclick="loadReport()">عرض</button></div></div><div id="rep"></div>`);
+  },
+  async users(fresh) {
+    const list = await api('users');
+    window.USERS = list;
+    show(fresh, `<button class="big" onclick="userForm()">+ مستخدم جديد</button>` + list.map(u => `<div class="card row">
+      <b>${esc(u.name)}</b><span class="muted">${esc(u.username)}</span><span class="badge">${{admin:'مدير',manager:'إدارة',driver:'سائق'}[u.role]}</span>
+      ${u.active ? '' : '<span class="badge">موقوف</span>'}<button class="sm alt" onclick="userForm('${u.id}')">تعديل</button>
+      ${u.photoId ? `<button class="sm alt" onclick="viewPhoto('${esc(u.photoId)}')">الصورة</button>` : ''}</div>`).join(''));
+  },
+  async settings(fresh) {
+    if ($('#alarmMin')) return;
+    const s = await api('settings');
+    show(fresh, `<div class="card">
+      <label>الإنذار بعد كم دقيقة من استلام الأكل من المطبخ<input id="alarmMin" type="number" value="${esc(s.alarmMin)}"></label>
+      <label>نصف قطر نطاق المطعم (متر)<input id="radius" type="number" value="${esc(s.radius)}"></label>
+      <label>خط العرض<input id="lat" value="${esc(s.lat)}"></label><label>خط الطول<input id="lng" value="${esc(s.lng)}"></label>
+      <button class="alt" onclick="useHere()">استخدم موقعي الحالي (وأنت بالمطعم)</button>
+      <p><label><input type="checkbox" id="turn" ${s.enforceTurn === '1' ? 'checked' : ''}>الطلب بس لصاحب الدور بالسرة</label></p>
+      <button class="big" onclick="saveSettings()">حفظ</button></div>
+      <div class="card"><button onclick="window.print()">طباعة الباركودين</button><div id="qrs"></div></div>`);
+    if (!fresh()) return;
+    [['باركود الحضور', s.qrIn], ['باركود الباب الخلفي (الرجوع)', s.qrBack]].forEach(([title, code]) => {
+      const d = document.createElement('div'), q = document.createElement('div');
+      d.innerHTML = `<h3>${title}</h3>`; d.appendChild(q); $('#qrs').appendChild(d);
+      if (window.QRCode) new QRCode(q, {text: code, width: 220, height: 220});
+    });
+  }
+};
+
+function useHere() { run(async () => { const l = await getLoc(); $('#lat').value = l.lat; $('#lng').value = l.lng; toast('الدقة ' + Math.round(l.acc) + ' متر. اضغط حفظ'); }); }
+function saveSettings() {
+  run(async () => {
+    await api('saveSettings', {settings: {alarmMin: $('#alarmMin').value, radius: $('#radius').value, lat: $('#lat').value, lng: $('#lng').value, enforceTurn: $('#turn').checked ? 1 : 0}});
+    toast('انحفظت ✅');
+  });
+}
+
+function userForm(id) {
+  const u = (window.USERS || []).find(x => x.id === id) || {role: 'driver', active: true, perms: []};
+  const roles = ME.user.role === 'admin' ? [['driver','سائق'],['manager','إدارة بصلاحيات محددة'],['admin','مدير (كل الصلاحيات)']] : [['driver','سائق']];
+  const P = {board:'اللوحة', orders:'إدارة الطلبات', reports:'السجل والتقارير', users:'إضافة السواق', settings:'الإعدادات'};
+  let photo = '';
+  modal(`<h3>${id ? 'تعديل' : 'مستخدم جديد'}</h3>
+    <input id="nm" placeholder="الاسم الكامل" value="${esc(u.name)}"><input id="un" placeholder="اسم المستخدم" value="${esc(u.username)}">
+    <input id="pw" type="password" autocomplete="new-password" placeholder="${id ? 'كلمة سر جديدة (اتركها فارغة)' : 'كلمة السر (6 على الأقل)'}">
+    <input id="ph" inputmode="tel" placeholder="الموبايل" value="${esc(u.phone)}"><input id="vh" placeholder="نوع ورقم العجلة" value="${esc(u.vehicle)}">
+    <select id="rl">${roles.map(r => `<option value="${r[0]}" ${r[0] === u.role ? 'selected' : ''}>${r[1]}</option>`).join('')}</select>
+    <div id="perms">${Object.entries(P).map(([k, v]) => `<label style="display:block"><input type="checkbox" value="${k}" ${u.perms.includes(k) ? 'checked' : ''}>${v}</label>`).join('')}</div>
+    <p><label><input type="checkbox" id="ac" ${u.active ? 'checked' : ''}>الحساب فعال</label></p>
+    <button class="alt" id="pic">📷 صورة المستخدم</button>
+    <button class="big" id="ok">حفظ</button><button class="big alt" onclick="closeModal()">إلغاء</button>`);
+  const sync = () => $('#perms').style.display = $('#rl').value === 'manager' ? '' : 'none';
+  $('#rl').onchange = sync; sync();
+  $('#pic').onclick = async () => { const f = await pickFile(); if (f) { photo = await compress(f); $('#pic').textContent = 'انضافت الصورة ✅'; } };
+  $('#ok').onclick = () => run(async () => {
+    await api('saveUser', {user: {id, name: $('#nm').value, username: $('#un').value, password: $('#pw').value, phone: $('#ph').value, vehicle: $('#vh').value,
+      role: $('#rl').value, active: $('#ac').checked, perms: [...document.querySelectorAll('#perms input:checked')].map(i => i.value), photo}});
+    closeModal(); renderAdmin();
+  });
+}
+
+const hm = m => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
+function loadReport() {
+  run(async () => {
+    const r = await api('report', {from: $('#from').value, to: $('#to').value});
+    const one = r.from === r.to;
+    let text = `*تقرير السواق - مندي اليمن*\n${one ? r.from : r.from + ' إلى ' + r.to}\n`;
+    r.drivers.forEach(d => {
+      text += `\n*${d.name}*\n` + (one && d.firstIn ? `حضور ${d.firstIn.slice(11, 16)} | انصراف ${d.lastOut ? d.lastOut.slice(11, 16) : '-'}\n` : `عدد الدوامات: ${d.shifts}\n`) +
+        `ساعات العمل ${hm(d.workMin)} | استراحة ${hm(d.breakMin)}\nمعدل الانتظار ${d.avgWait} د\nتوصيل ${d.delivered} | ما تسلم ${d.failed} | متأخر ${d.late}\nمعدل التوصيل ${d.avgDelivery} د\n`;
+    });
+    if (!r.drivers.length) text += '\nماكو بيانات.';
+    $('#rep').innerHTML = `<div class="scroll"><table><tr><th>السائق</th><th>دوامات</th><th>العمل</th><th>استراحة</th><th>معدل الانتظار</th><th>تسليم</th><th>ما تسلم</th><th>متأخر</th><th>معدل التوصيل</th></tr>
+      ${r.drivers.map(d => `<tr><td>${esc(d.name)}</td><td>${d.shifts}</td><td>${hm(d.workMin)}</td><td>${hm(d.breakMin)}</td><td>${d.avgWait}</td><td>${d.delivered}</td><td>${d.failed}</td><td>${d.late}</td><td>${d.avgDelivery}</td></tr>`).join('')}</table></div>
+      <p><button class="big" id="wa">إرسال بالواتساب</button></p>`;
+    $('#wa').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  });
+}
+
+if (API_URL.startsWith('PUT_')) $('#app').innerHTML = '<div class="card">بعدك ما خليت رابط الـ Web app بمتغير API_URL داخل الملف.</div>';
+else if (token) { showLogin(); run(start); }
+else showLogin();
+</script>
+</body>
+</html>

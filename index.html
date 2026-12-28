@@ -42,6 +42,12 @@ th{background:var(--maroon);color:var(--peach)}
 .avatar{width:46px;height:46px;border-radius:50%;background:var(--peach);object-fit:cover}
 #qrs{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;text-align:center;margin-top:12px}
 #qrs>div{background:#fff;padding:12px}
+.dot{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:700;flex:none}
+.drv{border-right:10px solid var(--c,#ccc)}
+details>summary{cursor:pointer;display:flex;gap:8px;align-items:center;font-weight:700;margin-bottom:8px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.bar label{flex:1;min-width:140px;font-size:14px}
+.bar input,.bar select{margin:2px 0}
 @media print{body *{visibility:hidden}#qrs,#qrs *{visibility:visible}#qrs{position:absolute;top:0;right:0;left:0}#qrs>div{page-break-after:always}}
 </style>
 </head>
@@ -69,6 +75,17 @@ const OST = {invoice:'استلم الفاتورة',picked:'بالطريق',deliv
 let token = '', ME = null, tab = 'board', timer = null, lastLate = 0, stream = null, rendering = 0;
 try { token = localStorage.getItem('surra_token') || ''; } catch (e) {}
 function setToken(t) { token = t; try { localStorage.setItem('surra_token', t); } catch (e) {} }
+
+/* ===== الوقت 12 ساعة ولون السائق ===== */
+function t12(s) {
+  if (!s) return '-';
+  const [h, m] = s.slice(11, 16).split(':').map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'ص' : 'م'}`;
+}
+const dt12 = s => s ? s.slice(0, 10) + ' | ' + t12(s) : '-';
+const safeColor = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#999999';
+const dot = (c, name) => `<span class="dot" style="background:${safeColor(c)}">${esc(String(name || '?').trim().charAt(0))}</span>`;
+const edge = c => `style="--c:${safeColor(c)}"`;
 
 function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 4500); }
 function busy(on) { $('#busy').style.display = on ? 'flex' : 'none'; }
@@ -191,13 +208,18 @@ async function start() {
   ME = await api('me');
   $('#who').innerHTML = `${esc(ME.user.name)} <button class="sm alt" onclick="passForm()">كلمة السر</button> <button class="sm alt" onclick="logout()">خروج</button>`;
   clearInterval(timer);
-  if (ME.user.role === 'driver') {
+  if (ME.user.role === 'kitchen') {
+    const paint = () => renderKitchen($('#app')).catch(e => toast(e.message));
+    await paint();
+    timer = setInterval(() => { if ($('#modal').style.display !== 'flex') paint(); }, 15000);
+  } else if (ME.user.role === 'driver') {
     renderDriver();
-    timer = setInterval(async () => { if ($('#modal').style.display === 'flex' || $('#busy').style.display === 'flex') return; try { ME = await api('me'); renderDriver(); } catch (e) {} }, 30000);
+    timer = setInterval(async () => { if ($('#modal').style.display === 'flex' || $('#busy').style.display === 'flex') return; try { const ready = () => ME.orders.filter(o => o.status === 'invoice' && o.readyAt).length;
+      const before = ready(); ME = await api('me'); if (ready() > before) { beep(); toast('✅ الأكل جاهز'); } renderDriver(); } catch (e) {} }, 15000);
   } else {
     tab = tabs()[0]?.[0] || '';
     renderAdmin();
-    timer = setInterval(() => { if (tab === 'board' && $('#modal').style.display !== 'flex') renderAdmin(); }, 20000);
+    timer = setInterval(() => { if ((tab === 'board' || tab === 'kitchen') && $('#modal').style.display !== 'flex') renderAdmin(); }, 20000);
   }
 }
 function logout() { run(async () => { await api('logout'); setToken(''); ME = null; showLogin(); }); }
@@ -207,16 +229,45 @@ function passForm() {
   $('#ok').onclick = () => run(async () => { await api('changePassword', {oldPassword: $('#o').value, newPassword: $('#n').value}); closeModal(); toast('تغيرت'); });
 }
 
+/* ===== الزبون ===== */
+const latin = s => String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d+]/g, '');
+const intl = p => latin(p).replace(/^\+/, '').replace(/^00/, '').replace(/^0/, '964');
+function customer(o) {
+  if (!o.custPhone && !o.area) return '';
+  const msg = encodeURIComponent('هلا بيك، طلبك من مندي اليمن بالطريق إلك 🛵');
+  return `<div class="row" style="margin-top:6px">${o.area ? `<span>🏠 ${esc(o.area)}</span>` : ''}
+    ${o.custPhone ? `<a href="tel:${esc(o.custPhone)}"><button class="sm alt">📞 ${esc(o.custPhone)}</button></a>
+    <a target="_blank" rel="noopener" href="https://wa.me/${intl(o.custPhone)}?text=${msg}"><button class="sm alt">واتساب: طلبك بالطريق</button></a>` : ''}</div>`;
+}
+
+/* ===== شاشة المطبخ ===== */
+let seenKitchen = null;
+async function renderKitchen(el, fresh = () => true) {
+  const list = await api('kitchen');
+  if (!fresh()) return;
+  const ids = list.map(o => o.id);
+  if (seenKitchen && ids.some(i => !seenKitchen.includes(i))) beep();
+  seenKitchen = ids;
+  el.innerHTML = list.map(o => `<div class="card drv" ${edge(o.color)}><div class="row">${dot(o.color, o.name)}<b>${esc(o.name)}</b>
+    <b style="font-size:22px">طلب ${esc(o.invoiceNo)}</b><span class="badge">${t12(o.createdAt)} | ${o.waitMin} دقيقة</span></div>
+    <div class="row" style="margin-top:8px"><button class="sm alt" onclick="viewPhoto('${esc(o.photo)}')">صورة الفاتورة</button></div>
+    ${o.readyAt ? `<p>✅ جاهز من ${t12(o.readyAt)}</p>` : `<button class="big" onclick="markReady('${o.id}')">الطلب جاهز</button>`}</div>`).join('')
+    || '<div class="card">ماكو طلبات بالمطبخ هسه.</div>';
+}
+function markReady(orderId) { run(async () => { await api('ready', {orderId}); ME.user.role === 'kitchen' ? await renderKitchen($('#app')) : await renderAdmin(); }); }
+
 /* ===== شاشة السائق ===== */
 function renderDriver() {
   const u = ME.user, os = ME.orders;
   const collecting = os.length > 0;
-  let h = `<div class="card" style="text-align:center"><span class="badge st-${u.status}">${ST[u.status]}</span>`;
+  let h = `<div class="card drv" style="text-align:center;--c:${safeColor(u.color)}">${dot(u.color, u.name)} <span class="badge st-${u.status}">${ST[u.status]}</span>`;
   if (u.status === 'waiting') h += `<div class="pos">${ME.position}</div><div>دورك بالسرة</div>`;
   h += `<div class="muted" style="margin-top:8px">السرة: ${ME.queue.map((n, i) => (i + 1) + '. ' + esc(n)).join(' ، ') || 'فارغة'}</div></div>`;
   h += os.map(o => `<div class="card ${o.late ? 'late' : ''}">
     <div class="row"><b>طلب ${esc(o.invoiceNo)}</b><span class="badge">${OST[o.status]}</span>
     ${o.pickedAt ? `<span>${o.late ? '⚠️ متأخر: ' : ''}${o.minutes} دقيقة</span>` : ''}</div>
+    ${o.status === 'invoice' && o.readyAt ? '<p style="color:var(--green);font-weight:700">✅ الأكل جاهز بالمطبخ</p>' : ''}
+    ${customer(o)}
     <button class="big" onclick="orderStep('${o.id}','${o.status === 'invoice' ? 'pickup' : 'deliver'}')">📷 ${o.status === 'invoice' ? 'استلمت الأكل من المطبخ' : 'سلّمت للزبون'}</button>
     <button class="sm alt" onclick="problemForm('${o.id}')">أكو مشكلة</button></div>`).join('');
   if (u.status === 'off') h += `<button class="big" onclick="scanDo('checkin')">امسح باركود الحضور</button>`;
@@ -235,12 +286,13 @@ async function scanDo(action) {
 }
 async function newOrder() {
   modal(`<h3>فاتورة جديدة</h3><input id="no" inputmode="numeric" placeholder="رقم الفاتورة (اختياري)">
+    <input id="cp" inputmode="tel" placeholder="رقم الزبون (اختياري)"><input id="ar" placeholder="المنطقة / العنوان (اختياري)">
     <button class="big" id="ok">📷 صوّر الفاتورة</button><button class="big alt" onclick="closeModal()">إلغاء</button>`);
   $('#ok').onclick = async () => {
-    const no = $('#no').value, f = await pickFile('environment');
+    const no = $('#no').value, custPhone = latin($('#cp').value), area = $('#ar').value, f = await pickFile('environment');
     if (!f) return;
     closeModal();
-    run(async () => update(await api('newOrder', {photo: await compress(f), invoiceNo: no})));
+    run(async () => update(await api('newOrder', {photo: await compress(f), invoiceNo: no, custPhone, area})));
   };
 }
 async function orderStep(orderId, action) {
@@ -265,7 +317,7 @@ function problemForm(orderId) {
 /* ===== شاشة الإدارة ===== */
 const can = p => ME.user.perms.includes(p);
 function tabs() {
-  return [['board','اللوحة','board'],['orders','الطلبات','orders'],['log','السجل','reports'],['report','التقارير','reports'],['users','المستخدمين','users'],['settings','الإعدادات','settings']].filter(t => can(t[2]));
+  return [['board','اللوحة','board'],['orders','الطلبات','orders'],['kitchen','المطبخ','orders'],['log','السجل','reports'],['report','التقارير','reports'],['users','المستخدمين','users'],['settings','الإعدادات','settings']].filter(t => can(t[2]));
 }
 function go(t) { tab = t; renderAdmin(); }
 async function renderAdmin() {
@@ -283,56 +335,169 @@ function viewPhoto(id) { run(async () => { const src = await api('photo', {fileI
 function beep() {
   try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(); o.connect(a.destination); o.frequency.value = 880; o.start(); o.stop(a.currentTime + .6); } catch (e) {}
 }
-function orderCard(o, withName) {
-  return `<div class="card ${o.late && !o.deliveredAt && ['picked'].includes(o.status) ? 'late' : ''}">
-    <div class="row">${withName ? `<b>${esc(o.name)}</b>` : ''}<span>طلب ${esc(o.invoiceNo)}</span><span class="badge">${OST[o.status]}</span>
+function orderCard(o) {
+  return `<div class="card ${o.late && o.status === 'picked' ? 'late' : ''}">
+    <div class="row"><b>طلب ${esc(o.invoiceNo)}</b><span class="badge">${OST[o.status]}</span>
     ${o.pickedAt ? `<span>${o.late ? '⚠️ ' : ''}${o.minutes} دقيقة</span>` : ''}${mapLink(o)}</div>
-    <div class="muted"><bdi dir="ltr">${esc(o.createdAt)}</bdi> ${o.note ? '— ' + esc(o.note) : ''}</div>
+    <div class="muted">${o.createdAt.slice(0, 10)} | فاتورة ${t12(o.createdAt)}${o.pickedAt ? ' | مطبخ ' + t12(o.pickedAt) : ''}${o.deliveredAt ? ' | تسليم ' + t12(o.deliveredAt) : ''} ${o.note ? '— ' + esc(o.note) : ''}</div>
+    ${customer(o)}
     <div class="row">${photoLinks(o)} ${['invoice','picked'].includes(o.status) && can('orders') ? `<button class="sm" onclick="cancelOrder('${o.id}')">إلغاء الطلب</button>` : ''}</div></div>`;
+}
+
+/* ===== الفلترة ===== */
+const F = {};
+const today = () => new Date(Date.now() - 5 * 36e5).toLocaleDateString('en-CA', {timeZone: 'Asia/Baghdad'});
+function filt(t) { return F[t] || (F[t] = {from: today(), to: today(), driver: '', status: '', action: '', q: ''}); }
+const sel = (k, label, opts) => `<label>${label}<select data-k="${k}"><option value="">الكل</option>${opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select></label>`;
+const dates = () => `<label>من<input type="date" data-k="from"></label><label>إلى<input type="date" data-k="to"></label>`;
+const search = label => `<label>بحث<input data-k="q" placeholder="${label}"></label>`;
+/** يبني شريط الفلترة مرة وحدة، حتى التحديث التلقائي ما يمسح اختياراتك */
+function bar(t, html, onChange) {
+  if ($('#list')) return;
+  $('#view').innerHTML = `<div class="card bar">${html}<button class="sm alt" id="clear">مسح الفلترة</button></div><div id="list"></div>`;
+  const f = filt(t);
+  document.querySelectorAll('.bar [data-k]').forEach(el => {
+    el.value = f[el.dataset.k];
+    el[el.tagName === 'INPUT' && el.type !== 'date' ? 'oninput' : 'onchange'] = () => { f[el.dataset.k] = el.value; onChange(el.dataset.k); };
+  });
+  $('#clear').onclick = () => { delete F[t]; $('#view').innerHTML = ''; renderAdmin(); };
+}
+/** يعبي قائمة السواق (أو الحركات) من البيانات */
+function options(k, pairs) {
+  const el = document.querySelector(`.bar [data-k="${k}"]`);
+  if (!el) return;
+  const map = new Map(pairs);
+  const keep = el.value;
+  if (keep && !map.has(keep)) map.set(keep, keep === el.dataset.last ? el.dataset.label : 'المختار');
+  el.innerHTML = '<option value="">الكل</option>' + [...map].map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('');
+  el.value = keep;
+  el.dataset.last = keep; el.dataset.label = el.selectedOptions[0]?.textContent || '';
+}
+/** قسم مستقل لكل سائق */
+function groups(rows, body, unit) {
+  const map = new Map();
+  rows.forEach(r => map.set(r.userId, [...(map.get(r.userId) || []), r]));
+  return [...map.values()].map(list => `<details open class="card drv" ${edge(list[0].color)}><summary>${dot(list[0].color, list[0].name)} ${esc(list[0].name)} <span class="badge">${list.length} ${unit}</span></summary>${body(list)}</details>`).join('')
+    || '<div class="card">ماكو شي يطابق الفلترة.</div>';
 }
 function cancelOrder(orderId) { const reason = prompt('سبب الإلغاء؟'); if (reason !== null) run(async () => { await api('closeOrder', {orderId, reason}); renderAdmin(); }); }
 function forceOff(userId) { if (confirm('تسجيل انصراف لهذا السائق؟')) run(async () => { await api('forceOff', {userId}); renderAdmin(); }); }
 
 const VIEWS = {
+  async kitchen(fresh) {
+    await renderKitchen($('#view'), fresh);
+  },
   async board(fresh) {
+    const paint = () => {
+      const b = VIEWS.data.board, f = filt('board');
+      if (!b || !$('#list')) return;
+      const late = b.drivers.flatMap(d => d.orders).filter(o => o.late).length;
+      const order = {waiting:0, preparing:1, delivering:2, returning:3, break:4, off:5};
+      const list = [...b.drivers].sort((a, z) => order[a.status] - order[z.status] || a.position - z.position)
+        .filter(d => (!f.driver || d.id === f.driver) && (!f.status || (f.status === 'late' ? d.orders.some(o => o.late) : d.status === f.status))
+          && (!f.q || (d.name + ' ' + d.phone + ' ' + d.orders.map(o => o.invoiceNo).join(' ')).includes(f.q)));
+      const count = s => b.drivers.filter(d => d.status === s).length;
+      $('#list').innerHTML = `<div class="card row">${Object.keys(ST).map(s => `<span class="badge st-${s}">${ST[s]}: ${count(s)}</span>`).join('')}
+        ${late ? `<b style="color:var(--red)">⚠️ طلبات متأخرة: ${late}</b>` : ''}</div>` +
+        (list.map(d => `<div class="card drv ${d.orders.some(o => o.late) ? 'late' : ''}" ${edge(d.color)}><div class="row">
+          ${d.position ? `<b style="font-size:24px">${d.position}</b>` : ''}${dot(d.color, d.name)}<b>${esc(d.name)}</b><span class="badge st-${d.status}">${ST[d.status]}</span>
+          <span class="muted">${esc(d.phone)}</span>
+          ${d.photoId ? `<button class="sm alt" onclick="viewPhoto('${esc(d.photoId)}')">صورته</button>` : ''}
+          ${d.status !== 'off' && !d.orders.length && can('orders') ? `<button class="sm alt" onclick="forceOff('${d.id}')">تسجيل انصراف</button>` : ''}</div>
+          ${d.orders.map(orderCard).join('')}</div>`).join('') || '<div class="card">ماكو سواق يطابقون الفلترة.</div>');
+    };
+    bar('board', sel('driver', 'السائق', []) + sel('status', 'الحالة', [...Object.entries(ST), ['late', 'المتأخرين']]) + search('اسم، موبايل، رقم فاتورة'), paint);
     const b = await api('board');
+    if (!fresh()) return;
     const late = b.drivers.flatMap(d => d.orders).filter(o => o.late).length;
     if (late > lastLate) beep();
     lastLate = late;
-    const order = {waiting:0, preparing:1, delivering:2, returning:3, break:4, off:5};
-    b.drivers.sort((a, z) => order[a.status] - order[z.status] || a.position - z.position);
-    const count = s => b.drivers.filter(d => d.status === s).length;
-    show(fresh, `<div class="card row">${Object.keys(ST).map(s => `<span class="badge st-${s}">${ST[s]}: ${count(s)}</span>`).join('')}
-      ${late ? `<b style="color:var(--red)">⚠️ طلبات متأخرة: ${late}</b>` : ''}</div>` +
-      (b.drivers.map(d => `<div class="card ${d.orders.some(o => o.late) ? 'late' : ''}"><div class="row">
-        ${d.position ? `<b style="font-size:24px">${d.position}</b>` : ''}<b>${esc(d.name)}</b><span class="badge st-${d.status}">${ST[d.status]}</span>
-        <span class="muted">${esc(d.phone)}</span>
-        ${d.photoId ? `<button class="sm alt" onclick="viewPhoto('${esc(d.photoId)}')">صورته</button>` : ''}
-        ${d.status !== 'off' && !d.orders.length && can('orders') ? `<button class="sm alt" onclick="forceOff('${d.id}')">تسجيل انصراف</button>` : ''}</div>
-        ${d.orders.map(o => orderCard(o)).join('')}</div>`).join('') || '<div class="card">ماكو سواق بعد. أضيفهم من تبويب المستخدمين.</div>'));
+    VIEWS.data.board = b;
+    options('driver', b.drivers.map(d => [d.id, d.name]));
+    paint();
   },
   async orders(fresh) {
-    const list = await api('orders');
-    show(fresh, list.map(o => orderCard(o, true)).join('') || '<div class="card">ماكو طلبات اليوم.</div>');
+    const load = async () => {
+      const f = filt('orders');
+      const data = await api('orders', {from: f.from, to: f.to});
+      if (!fresh()) return;
+      VIEWS.data.orders = data;
+      options('driver', data.map(o => [o.userId, o.name]));
+      paint();
+    };
+    const paint = () => {
+      const f = filt('orders');
+      if (!$('#list')) return;
+      const list = (VIEWS.data.orders || []).filter(o => (!f.driver || o.userId === f.driver) && (!f.status || (f.status === 'late' ? o.late : o.status === f.status))
+        && (!f.q || (o.invoiceNo + ' ' + o.name + ' ' + o.note + ' ' + o.custPhone + ' ' + o.area).includes(f.q)));
+      $('#list').innerHTML = groups(list, l => l.map(orderCard).join(''), 'طلب');
+    };
+    bar('orders', dates() + sel('driver', 'السائق', []) + sel('status', 'حالة الطلب', [...Object.entries(OST), ['late', 'المتأخرة']]) + search('فاتورة، رقم زبون، منطقة'),
+      k => k === 'from' || k === 'to' ? run(load) : paint());
+    await load();
   },
   async log(fresh) {
-    const list = await api('log');
-    show(fresh, `<div class="scroll"><table><tr><th>الوقت</th><th>السائق</th><th>الحركة</th><th>دقائق</th><th>تفاصيل</th><th>بواسطة</th></tr>
-      ${list.map(l => `<tr><td>${esc(l.at.slice(11))}</td><td>${esc(l.name)}</td><td>${esc(l.action)}</td><td>${esc(l.minutes)}</td><td>${esc(l.details.replace(/ ?\[صورة:[^\]]*\]/, ' 📷'))}</td><td>${esc(l.by)}</td></tr>`).join('')}</table></div>`);
+    const load = async () => {
+      const f = filt('log');
+      const data = await api('log', {from: f.from, to: f.to});
+      if (!fresh()) return;
+      VIEWS.data.log = data;
+      options('driver', data.map(l => [l.userId, l.name]));
+      options('action', data.map(l => [l.action, l.action]));
+      paint();
+    };
+    const paint = () => {
+      const f = filt('log');
+      if (!$('#list')) return;
+      const list = (VIEWS.data.log || []).filter(l => (!f.driver || l.userId === f.driver) && (!f.action || l.action === f.action)
+        && (!f.q || (l.action + ' ' + l.details + ' ' + l.by).includes(f.q)));
+      $('#list').innerHTML = groups(list, rows => `<div class="scroll"><table><tr><th>التاريخ</th><th>الوقت</th><th>الحركة</th><th>دقائق</th><th>تفاصيل</th><th>بواسطة</th></tr>
+        ${rows.map(l => `<tr><td>${l.at.slice(5, 10)}</td><td>${t12(l.at)}</td><td>${esc(l.action)}</td><td>${esc(l.minutes)}</td><td>${esc(l.details.replace(/ ?\[صورة:[^\]]*\]/, ' 📷'))}</td><td>${esc(l.by)}</td></tr>`).join('')}</table></div>`, 'حركة');
+    };
+    bar('log', dates() + sel('driver', 'السائق', []) + sel('action', 'نوع الحركة', []) + search('تفاصيل'),
+      k => k === 'from' || k === 'to' ? run(load) : paint());
+    await load();
   },
   async report(fresh) {
-    if ($('#from')) return;
-    const today = new Date(Date.now() - 5 * 36e5).toLocaleDateString('en-CA', {timeZone: 'Asia/Baghdad'});
-    show(fresh, `<div class="card"><div class="row"><label>من <input type="date" id="from" value="${today}"></label><label>إلى <input type="date" id="to" value="${today}"></label>
-      <button onclick="loadReport()">عرض</button></div></div><div id="rep"></div>`);
+    const load = async () => {
+      const f = filt('report');
+      const r = await api('report', {from: f.from, to: f.to});
+      if (!fresh()) return;
+      VIEWS.data.report = r;
+      options('driver', r.drivers.map(d => [d.id, d.name]));
+      paint();
+    };
+    const paint = () => {
+      const r = VIEWS.data.report, f = filt('report');
+      if (!r || !$('#list')) return;
+      const list = r.drivers.filter(d => !f.driver || d.id === f.driver);
+      if (!list.length) return $('#list').innerHTML = '<div class="card">ماكو بيانات بهاي الفترة.</div>';
+      const buttons = id => `<div class="row"><button class="sm" onclick="exportReport('image','${id}')">🖼️ صورة</button>
+        <button class="sm" onclick="exportReport('file','${id}')">📄 ملف Excel</button>
+        <button class="sm alt" onclick="exportReport('share','${id}')">مشاركة الصورة</button>
+        <button class="sm alt" onclick="exportReport('text','${id}')">نص واتساب</button></div>`;
+      $('#list').innerHTML = (f.driver ? '' : `<div class="card"><b>تقرير الكل</b>${buttons('')}</div>`) +
+        list.map(d => `<div class="card drv" ${edge(d.color)}><div class="row">${dot(d.color, d.name)}<b>${esc(d.name)}</b></div>
+          <div class="scroll"><table>${reportLines(r, d).map(x => `<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')}</table></div><p></p>${buttons(d.id)}</div>`).join('');
+    };
+    bar('report', dates() + sel('driver', 'السائق', []), k => k === 'driver' ? paint() : run(load));
+    await load();
   },
   async users(fresh) {
+    const paint = () => {
+      const f = filt('users');
+      if (!$('#list')) return;
+      const list = (window.USERS || []).filter(u => (!f.status || u.role === f.status) && (!f.q || (u.name + ' ' + u.username + ' ' + u.phone).includes(f.q)));
+      $('#list').innerHTML = `<button class="big" onclick="userForm()">+ مستخدم جديد</button>` + list.map(u => `<div class="card drv row" ${edge(u.color || '#631317')}>
+        ${dot(u.color || '#631317', u.name)}<b>${esc(u.name)}</b><span class="muted">${esc(u.username)}</span><span class="badge">${{admin:'مدير',manager:'إدارة',driver:'سائق',kitchen:'مطبخ'}[u.role]}</span>
+        ${u.active ? '' : '<span class="badge">موقوف</span>'}<button class="sm alt" onclick="userForm('${u.id}')">تعديل</button>
+        ${u.photoId ? `<button class="sm alt" onclick="viewPhoto('${esc(u.photoId)}')">الصورة</button>` : ''}</div>`).join('');
+    };
+    bar('users', sel('status', 'الدور', [['driver','سائق'],['manager','إدارة'],['kitchen','مطبخ'],['admin','مدير']]) + search('اسم أو موبايل'), paint);
     const list = await api('users');
+    if (!fresh()) return;
     window.USERS = list;
-    show(fresh, `<button class="big" onclick="userForm()">+ مستخدم جديد</button>` + list.map(u => `<div class="card row">
-      <b>${esc(u.name)}</b><span class="muted">${esc(u.username)}</span><span class="badge">${{admin:'مدير',manager:'إدارة',driver:'سائق'}[u.role]}</span>
-      ${u.active ? '' : '<span class="badge">موقوف</span>'}<button class="sm alt" onclick="userForm('${u.id}')">تعديل</button>
-      ${u.photoId ? `<button class="sm alt" onclick="viewPhoto('${esc(u.photoId)}')">الصورة</button>` : ''}</div>`).join(''));
+    paint();
   },
   async settings(fresh) {
     if ($('#alarmMin')) return;
@@ -342,8 +507,15 @@ const VIEWS = {
       <label>نصف قطر نطاق المطعم (متر)<input id="radius" type="number" value="${esc(s.radius)}"></label>
       <label>خط العرض<input id="lat" value="${esc(s.lat)}"></label><label>خط الطول<input id="lng" value="${esc(s.lng)}"></label>
       <button class="alt" onclick="useHere()">استخدم موقعي الحالي (وأنت بالمطعم)</button>
+      <label style="display:block;margin-top:10px">مسح صور الطلبات بعد كم يوم (0 = لا تمسح)<input id="days" type="number" value="${esc(s.photoDays)}"></label>
       <p><label><input type="checkbox" id="turn" ${s.enforceTurn === '1' ? 'checked' : ''}>الطلب بس لصاحب الدور بالسرة</label></p>
       <button class="big" onclick="saveSettings()">حفظ</button></div>
+      <div class="card"><b>مسح الصور يدوياً</b>
+        <label style="display:block">امسح صور الطلبات المسدودة اللي قبل تاريخ<input id="before" type="date"></label>
+        <button onclick="deletePhotos()">امسح الصور</button></div>
+      <div class="card"><b>تنبيهات تيليگرام</b> <span class="badge">${s.telegram ? 'شغالة ✅' : 'مو مربوطة'}</span>
+        <input id="tg" type="password" autocomplete="off" placeholder="${s.telegram ? 'اتركها فارغة للتجربة، أو الصق رمز بوت جديد' : 'الصق رمز البوت من BotFather'}">
+        <button onclick="saveTelegram()">ربط وإرسال تجربة</button></div>
       <div class="card"><button onclick="window.print()">طباعة الباركودين</button><div id="qrs"></div></div>`);
     if (!fresh()) return;
     [['باركود الحضور', s.qrIn], ['باركود الباب الخلفي (الرجوع)', s.qrBack]].forEach(([title, code]) => {
@@ -351,20 +523,21 @@ const VIEWS = {
       d.innerHTML = `<h3>${title}</h3>`; d.appendChild(q); $('#qrs').appendChild(d);
       if (window.QRCode) new QRCode(q, {text: code, width: 220, height: 220});
     });
-  }
+  },
+  data: {}
 };
 
 function useHere() { run(async () => { const l = await getLoc(); $('#lat').value = l.lat; $('#lng').value = l.lng; toast('الدقة ' + Math.round(l.acc) + ' متر. اضغط حفظ'); }); }
 function saveSettings() {
   run(async () => {
-    await api('saveSettings', {settings: {alarmMin: $('#alarmMin').value, radius: $('#radius').value, lat: $('#lat').value, lng: $('#lng').value, enforceTurn: $('#turn').checked ? 1 : 0}});
+    await api('saveSettings', {settings: {alarmMin: $('#alarmMin').value, radius: $('#radius').value, lat: $('#lat').value, lng: $('#lng').value, enforceTurn: $('#turn').checked ? 1 : 0, photoDays: $('#days').value}});
     toast('انحفظت ✅');
   });
 }
 
 function userForm(id) {
   const u = (window.USERS || []).find(x => x.id === id) || {role: 'driver', active: true, perms: []};
-  const roles = ME.user.role === 'admin' ? [['driver','سائق'],['manager','إدارة بصلاحيات محددة'],['admin','مدير (كل الصلاحيات)']] : [['driver','سائق']];
+  const roles = ME.user.role === 'admin' ? [['driver','سائق'],['manager','إدارة بصلاحيات محددة'],['kitchen','مطبخ'],['admin','مدير (كل الصلاحيات)']] : [['driver','سائق']];
   const P = {board:'اللوحة', orders:'إدارة الطلبات', reports:'السجل والتقارير', users:'إضافة السواق', settings:'الإعدادات'};
   let photo = '';
   modal(`<h3>${id ? 'تعديل' : 'مستخدم جديد'}</h3>
@@ -372,36 +545,110 @@ function userForm(id) {
     <input id="pw" type="password" autocomplete="new-password" placeholder="${id ? 'كلمة سر جديدة (اتركها فارغة)' : 'كلمة السر (6 على الأقل)'}">
     <input id="ph" inputmode="tel" placeholder="الموبايل" value="${esc(u.phone)}"><input id="vh" placeholder="نوع ورقم العجلة" value="${esc(u.vehicle)}">
     <select id="rl">${roles.map(r => `<option value="${r[0]}" ${r[0] === u.role ? 'selected' : ''}>${r[1]}</option>`).join('')}</select>
+    <label id="clr">لون السائق<input type="color" id="co" value="${safeColor(u.color || '#1e88e5')}" style="height:46px"></label>
     <div id="perms">${Object.entries(P).map(([k, v]) => `<label style="display:block"><input type="checkbox" value="${k}" ${u.perms.includes(k) ? 'checked' : ''}>${v}</label>`).join('')}</div>
     <p><label><input type="checkbox" id="ac" ${u.active ? 'checked' : ''}>الحساب فعال</label></p>
     <button class="alt" id="pic">📷 صورة المستخدم</button>
     <button class="big" id="ok">حفظ</button><button class="big alt" onclick="closeModal()">إلغاء</button>`);
-  const sync = () => $('#perms').style.display = $('#rl').value === 'manager' ? '' : 'none';
+  let colorTouched = !!u.color;
+  $('#co').onchange = () => colorTouched = true;
+  const sync = () => { $('#perms').style.display = $('#rl').value === 'manager' ? '' : 'none'; $('#clr').style.display = $('#rl').value === 'driver' ? '' : 'none'; };
   $('#rl').onchange = sync; sync();
   $('#pic').onclick = async () => { const f = await pickFile(); if (f) { photo = await compress(f); $('#pic').textContent = 'انضافت الصورة ✅'; } };
   $('#ok').onclick = () => run(async () => {
     await api('saveUser', {user: {id, name: $('#nm').value, username: $('#un').value, password: $('#pw').value, phone: $('#ph').value, vehicle: $('#vh').value,
-      role: $('#rl').value, active: $('#ac').checked, perms: [...document.querySelectorAll('#perms input:checked')].map(i => i.value), photo}});
+      role: $('#rl').value, color: colorTouched ? $('#co').value : '', active: $('#ac').checked, perms: [...document.querySelectorAll('#perms input:checked')].map(i => i.value), photo}});
     closeModal(); renderAdmin();
   });
 }
 
-const hm = m => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
-function loadReport() {
-  run(async () => {
-    const r = await api('report', {from: $('#from').value, to: $('#to').value});
-    const one = r.from === r.to;
-    let text = `*تقرير السواق - مندي اليمن*\n${one ? r.from : r.from + ' إلى ' + r.to}\n`;
-    r.drivers.forEach(d => {
-      text += `\n*${d.name}*\n` + (one && d.firstIn ? `حضور ${d.firstIn.slice(11, 16)} | انصراف ${d.lastOut ? d.lastOut.slice(11, 16) : '-'}\n` : `عدد الدوامات: ${d.shifts}\n`) +
-        `ساعات العمل ${hm(d.workMin)} | استراحة ${hm(d.breakMin)}\nمعدل الانتظار ${d.avgWait} د\nتوصيل ${d.delivered} | ما تسلم ${d.failed} | متأخر ${d.late}\nمعدل التوصيل ${d.avgDelivery} د\n`;
-    });
-    if (!r.drivers.length) text += '\nماكو بيانات.';
-    $('#rep').innerHTML = `<div class="scroll"><table><tr><th>السائق</th><th>دوامات</th><th>العمل</th><th>استراحة</th><th>معدل الانتظار</th><th>تسليم</th><th>ما تسلم</th><th>متأخر</th><th>معدل التوصيل</th></tr>
-      ${r.drivers.map(d => `<tr><td>${esc(d.name)}</td><td>${d.shifts}</td><td>${hm(d.workMin)}</td><td>${hm(d.breakMin)}</td><td>${d.avgWait}</td><td>${d.delivered}</td><td>${d.failed}</td><td>${d.late}</td><td>${d.avgDelivery}</td></tr>`).join('')}</table></div>
-      <p><button class="big" id="wa">إرسال بالواتساب</button></p>`;
-    $('#wa').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+function saveTelegram() {
+  run(async () => { await api('saveTelegram', {botToken: $('#tg').value}); $('#view').innerHTML = ''; await renderAdmin(); toast('وصلت رسالة التجربة ✅'); });
+}
+
+function deletePhotos() {
+  const before = $('#before').value;
+  if (!before) return toast('اختار التاريخ أول');
+  if (confirm('تمسح كل صور الطلبات اللي قبل ' + before + '؟')) run(async () => {
+    const n = await api('deletePhotos', {before});
+    toast(n >= 200 ? 'انمسحت ' + n + ' صورة، اضغط مرة ثانية للباقي' : 'انمسحت ' + n + ' صورة');
   });
+}
+
+const hm = m => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
+function reportLines(r, d) {
+  const one = r.from === r.to;
+  return [
+    ...(one ? [['الحضور', t12(d.firstIn)], ['الانصراف', t12(d.lastOut)]] : []),
+    ['عدد الدوامات', d.shifts], ['ساعات العمل', hm(d.workMin)], ['الاستراحة', hm(d.breakMin)], ['معدل الانتظار (دقيقة)', d.avgWait],
+    ['طلبات مسلّمة', d.delivered], ['ما تسلمت', d.failed], ['متأخرة', d.late], ['معدل التوصيل (دقيقة)', d.avgDelivery], ['معدل تحضير المطبخ (دقيقة)', d.avgPrep], ['تأخر استلام السائق للجاهز (دقيقة)', d.avgPickDelay]
+  ];
+}
+const period = r => r.from === r.to ? r.from : r.from + ' إلى ' + r.to;
+
+function reportImage(r, list) {
+  const W = 800, cardH = d => 80 + reportLines(r, d).length * 40;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = 150 + list.reduce((s, d) => s + cardH(d) + 20, 0);
+  const x = c.getContext('2d');
+  const text = (t, px, py, size, color, align = 'right') => {
+    x.font = `${size >= 24 ? 'bold ' : ''}${size}px system-ui, Tahoma, Arial`; x.fillStyle = color;
+    x.direction = 'rtl'; x.textAlign = align; x.textBaseline = 'middle'; x.fillText(t, px, py);
+  };
+  x.fillStyle = '#fbf3ea'; x.fillRect(0, 0, W, c.height);
+  x.fillStyle = '#631317'; x.fillRect(0, 0, W, 130);
+  const logo = $('header img');
+  if (logo.complete && logo.naturalWidth) x.drawImage(logo, 20, 15, 100 * logo.naturalWidth / logo.naturalHeight, 100);
+  text('تقرير السواق - مندي اليمن', W - 30, 48, 32, '#fcc89b');
+  text(period(r), W - 30, 96, 24, '#fcc89b');
+  let y = 150;
+  list.forEach(d => {
+    x.fillStyle = '#fff'; x.fillRect(20, y, W - 40, cardH(d));
+    x.fillStyle = safeColor(d.color); x.fillRect(W - 34, y, 14, cardH(d));
+    text(d.name, W - 60, y + 38, 28, safeColor(d.color));
+    reportLines(r, d).forEach(([k, v], i) => {
+      const py = y + 84 + i * 40;
+      text(k, W - 60, py, 22, '#2f1111');
+      text(String(v), 60, py, 22, '#2f1111', 'left');
+      x.fillStyle = '#ecd9c6'; x.fillRect(40, py + 19, W - 100, 1);
+    });
+    y += cardH(d) + 20;
+  });
+  return c;
+}
+function reportText(r, list) {
+  return `*تقرير السواق - مندي اليمن*\n${period(r)}\n` + list.map(d => `\n*${d.name}*\n` + reportLines(r, d).map(([k, v]) => `${k}: ${v}`).join('\n')).join('\n');
+}
+function reportCsv(r, list) {
+  const cell = v => { let s = String(v); if (/^[=+\-@]/.test(s) && s !== '-') s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const head = ['السائق', 'الفترة', ...reportLines(r, list[0]).map(x => x[0])];
+  const rows = list.map(d => [d.name, period(r), ...reportLines(r, d).map(x => x[1])]);
+  return '\ufeff' + [head, ...rows].map(row => row.map(cell).join(',')).join('\r\n'); // BOM حتى Excel يقرا العربي
+}
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+/** kind: image | file | share | text  — id فارغ يعني الكل */
+function exportReport(kind, id) {
+  const r = VIEWS.data.report;
+  const list = r.drivers.filter(d => !id || d.id === id);
+  const name = `report-${id ? list[0].name : 'all'}-${r.from}${r.from === r.to ? '' : '_' + r.to}`;
+  if (kind === 'text') return window.open('https://wa.me/?text=' + encodeURIComponent(reportText(r, list)), '_blank');
+  if (kind === 'file') return download(new Blob([reportCsv(r, list)], {type: 'text/csv;charset=utf-8'}), name + '.csv');
+  reportImage(r, list).toBlob(async blob => {
+    if (kind === 'share') {
+      const file = new File([blob], name + '.png', {type: 'image/png'});
+      if (navigator.canShare && navigator.canShare({files: [file]})) {
+        try { await navigator.share({files: [file]}); } catch (e) {}
+        return;
+      }
+      toast('هذا الجهاز ما يدعم المشاركة المباشرة، نزلت الصورة وأرفقها بالواتساب');
+    }
+    download(blob, name + '.png');
+  }, 'image/png');
 }
 
 if (API_URL.startsWith('PUT_')) $('#app').innerHTML = '<div class="card">بعدك ما خليت رابط الـ Web app بمتغير API_URL داخل الملف.</div>';

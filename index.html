@@ -50,6 +50,84 @@ details>summary{cursor:pointer;display:flex;gap:8px;align-items:center;font-weig
 .bar input,.bar select{margin:2px 0}
 @media print{body *{visibility:hidden}#qrs,#qrs *{visibility:visible}#qrs{position:absolute;top:0;right:0;left:0}#qrs>div{page-break-after:always}}
 </style>
+<style id="theme">
+:root{--maroon:#6b1620;--dark:#2c0d12;--gold:#d9b877;--gold2:#f3e2bd;--peach:#f6dcb4;--bg:#f8f0e4;--text:#2c0d12;--glass:rgba(255,251,244,.74);--shadow:0 10px 30px -12px rgba(75,15,25,.28),0 2px 6px rgba(75,15,25,.07)}
+html{-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(900px 500px at 100% 0,rgba(217,184,119,.38),transparent 65%),radial-gradient(800px 600px at 0 100%,rgba(107,22,32,.16),transparent 65%),var(--bg);background-attachment:fixed}
+header{position:sticky;top:0;z-index:4;flex-wrap:wrap;border-bottom:1px solid var(--gold);box-shadow:0 8px 28px -14px rgba(44,13,18,.7);color:var(--gold2)}
+header img{height:56px;filter:drop-shadow(0 4px 6px #0006)}
+main{max-width:1180px;padding:16px 12px 40px}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(217,184,119,.5);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .25s ease}
+@media(hover:hover){.card:hover{box-shadow:0 18px 40px -16px rgba(75,15,25,.36)}button:hover{filter:brightness(1.08);transform:translateY(-1px)}}
+.card:active{transform:scale(.995)}
+.card .card{background:rgba(255,255,255,.66);border-radius:16px;box-shadow:none;margin:10px 0 0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.card.late{border:2px solid #a8323a;background:rgba(253,236,234,.88)}
+.drv{border-right:7px solid var(--c,var(--gold))}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:14px;background:linear-gradient(145deg,#85202c,#4f0f18);color:var(--gold2);box-shadow:0 5px 14px -7px rgba(75,15,25,.65),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .15s,filter .2s,box-shadow .2s}
+button:active{transform:scale(.97)}
+button.alt{background:linear-gradient(145deg,#fbf0d8,#e9cf9b);color:var(--dark)}
+button.sm{min-height:36px;border-radius:11px}
+button.big{display:flex;min-height:56px}
+a>button{font-family:inherit}
+input,select,textarea{border-radius:13px;border-color:#dcc496;background:rgba(255,255,255,.85);min-height:44px;color:var(--text)}
+input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:var(--maroon);vertical-align:middle}
+input:focus,select:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:3px solid rgba(217,184,119,.8);outline-offset:1px}
+.tabs{gap:8px;padding:4px 2px 14px;scrollbar-width:thin}
+.tabs button{flex:1 0 auto;flex-direction:column;gap:2px;min-width:84px;padding:8px 10px;border-radius:18px;font-size:14px}
+.badge{font-weight:600;border:1px solid rgba(44,13,18,.07)}
+.st-waiting{background:#e5efe1;color:#3d6b3a}.st-delivering{background:#f8e6c8;color:#87561a}.st-preparing{background:#f7efc9;color:#776312}
+.st-returning{background:#e4e8f1;color:#465c85}.st-break{background:#eee6e8;color:#6f545b}.st-off{background:#eeeae4;color:#8b8279}
+.pos{font-size:88px;line-height:1.1;background:linear-gradient(160deg,#9b2a38,#450c14);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dot{width:36px;height:36px;box-shadow:inset 0 -3px 6px #0004,inset 0 2px 4px #fff6,0 3px 8px #0003}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.stat{margin:0;display:flex;align-items:center;gap:12px}
+.stat .ico{width:52px;height:52px}
+.stat b{display:block;font-size:36px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:#7d6258}
+.stat.hot{background:linear-gradient(145deg,rgba(253,232,228,.95),rgba(248,214,208,.9));border-color:#a8323a}
+.stat.hot b{color:#8f1f29}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:0 14px;align-items:start}
+.alerts{border-right:7px solid #a8323a}
+.alerts p{margin:6px 0}
+table{border-collapse:separate;border-spacing:0;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.8)}
+th,td{border:0;border-bottom:1px solid #eadbc0;padding:9px 7px}
+th{background:linear-gradient(145deg,#781b27,#52101a);color:var(--gold2)}
+tbody tr:nth-child(even) td{background:rgba(243,226,189,.25)}
+#modal{background:rgba(44,13,18,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#modal>div{background:#fffaf2;border:1px solid var(--gold);border-radius:24px;box-shadow:0 30px 60px -20px #000a;animation:rise .25s ease}
+#toast{border:1px solid var(--gold);border-radius:16px;box-shadow:var(--shadow)}
+#busy{flex-direction:column;gap:12px;background:rgba(44,13,18,.45)}
+#busy::before{content:"";width:46px;height:46px;border-radius:50%;border:5px solid #fff4;border-top-color:var(--gold);animation:spin .8s linear infinite}
+.login{max-width:400px;margin:36px auto;text-align:center;padding:26px}
+.login .ico{width:86px;height:86px}
+/* أيقونات ثلاثية الأبعاد */
+.ico{width:26px;height:26px;flex:none;vertical-align:middle;filter:drop-shadow(0 3px 2px rgba(44,13,18,.35))}
+.tabs .ico{width:34px;height:34px}
+.stat .a-float,.tabs button:not(.alt) .ico,.login .ico,.big .ico{animation:float 2.8s ease-in-out infinite}
+.stat .a-drive{animation:drive 1.8s ease-in-out infinite}
+.stat.hot .a-ring,.alerts .ico{animation:ring 1.6s ease-in-out infinite;transform-origin:50% 10%}
+.enter .card,.enter .stat{animation:rise .45s ease backwards}
+.enter .card:nth-child(2),.enter .stat:nth-child(2){animation-delay:.06s}.enter .card:nth-child(3),.enter .stat:nth-child(3){animation-delay:.12s}.enter .card:nth-child(n+4),.enter .stat:nth-child(n+4){animation-delay:.18s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes float{50%{transform:translateY(-3px)}}
+@keyframes drive{50%{transform:translateX(-4px)}}
+@keyframes ring{10%,30%{transform:rotate(12deg)}20%,40%{transform:rotate(-12deg)}50%,100%{transform:rotate(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:600px){header b{font-size:16px}header img{height:46px}#who{width:100%;display:flex;gap:8px;align-items:center}.stats{grid-template-columns:1fr 1fr;gap:10px}.stat{padding:12px;gap:8px}.stat .ico{width:40px;height:40px}.stat b{font-size:30px}}
+/* الأرقام المهمة أول شي، وكل التبويبات ظاهرة بالموبايل */
+#view[data-tab=board]{display:flex;flex-direction:column}
+#view[data-tab=board] #list{display:contents}
+#view[data-tab=board] .stats{order:-1}
+@media(max-width:600px){.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;overflow:visible}.tabs button{min-width:0;padding:7px 2px;font-size:13px}}
+.serial{display:inline-block;background:linear-gradient(145deg,#fbf0d8,#e0bd7c);border-radius:9px;padding:2px 9px;font-weight:700;direction:ltr}
+.msgs{max-height:45vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px}
+.msg{max-width:85%;padding:8px 12px;border-radius:16px;background:#f1e6d4;align-self:flex-end;white-space:pre-wrap;word-break:break-word}
+.msg.mine{background:linear-gradient(145deg,#85202c,#4f0f18);color:#f6e2bd;align-self:flex-start}
+.msg small{display:block;opacity:.75;font-size:12px}
+.count{background:#c62828;color:#fff;border-radius:20px;padding:0 8px;font-size:13px}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+@media print{body{background:#fff}header{position:static}.card,.card:hover{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important;animation:none!important;box-shadow:none;border:0}}
+</style>
 </head>
 <body>
 <header>
@@ -87,6 +165,53 @@ const safeColor = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#999999';
 const dot = (c, name) => `<span class="dot" style="background:${safeColor(c)}">${esc(String(name || '?').trim().charAt(0))}</span>`;
 const edge = c => `style="--c:${safeColor(c)}"`;
 
+/* ===== أيقونات ثلاثية الأبعاد (مرسومة داخل الملف) ===== */
+document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b44351"/><stop offset="1" stop-color="#4a0c15"/></linearGradient>
+<linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c9"/><stop offset=".55" stop-color="#dcb56c"/><stop offset="1" stop-color="#9c7433"/></linearGradient></defs></svg>`);
+const M = 'fill="url(#gm)"', G = 'fill="url(#gg)"', L = 'fill="none" stroke="url(#gg)" stroke-width="3" stroke-linecap="round"';
+const SHAPES = {
+  board: `<rect x="4" y="4" width="18" height="18" rx="5" ${M}/><rect x="26" y="4" width="18" height="18" rx="5" ${G}/><rect x="4" y="26" width="18" height="18" rx="5" ${G}/><rect x="26" y="26" width="18" height="18" rx="5" ${M}/>`,
+  orders: `<path d="M9 16h30l-3 27H12z" ${M}/><path d="M17 20v-7a7 7 0 0 1 14 0v7" ${L}/><circle cx="24" cy="30" r="5" ${G}/>`,
+  kitchen: `<rect x="8" y="22" width="32" height="20" rx="6" ${M}/><rect x="5" y="19" width="38" height="6" rx="3" ${G}/><path d="M17 13q-4-4 0-8M25 13q-4-4 0-8M33 13q-4-4 0-8" ${L}/>`,
+  log: `<rect x="9" y="5" width="30" height="38" rx="6" ${M}/><path d="M16 16h16M16 24h16M16 32h10" ${L}/>`,
+  report: `<rect x="6" y="26" width="9" height="16" rx="3" ${G}/><rect x="20" y="16" width="9" height="26" rx="3" ${M}/><rect x="34" y="6" width="9" height="36" rx="3" ${G}/>`,
+  users: `<circle cx="32" cy="17" r="8" ${G}/><path d="M22 41c0-18 22-18 22 0z" ${G}/><circle cx="18" cy="16" r="9" ${M}/><path d="M4 43c0-21 28-21 28 0z" ${M}/>`,
+  settings: `<path d="M20 4h8l1 6 5 3 6-3 4 7-5 4v6l5 4-4 7-6-3-5 3-1 6h-8l-1-6-5-3-6 3-4-7 5-4v-6l-5-4 4-7 6 3 5-3z" ${M}/><circle cx="24" cy="24" r="7" ${G}/>`,
+  scooter: `<path d="M8 33c0-9 6-13 13-13h6l3-10h8" ${L}/><path d="M9 33c2-12 20-12 22 0z" ${M}/><rect x="6" y="11" width="15" height="12" rx="3" ${G}/><circle cx="12" cy="37" r="7" ${M}/><circle cx="37" cy="37" r="7" ${M}/><circle cx="12" cy="37" r="3" ${G}/><circle cx="37" cy="37" r="3" ${G}/>`,
+  clock: `<circle cx="24" cy="25" r="19" ${G}/><circle cx="24" cy="25" r="14" ${M}/><path d="M24 16v9l7 5" ${L}/>`,
+  bell: `<path d="M9 35c5-5 3-22 15-25 12 3 10 20 15 25z" ${G}/><circle cx="24" cy="41" r="5" ${M}/><circle cx="24" cy="8" r="4" ${M}/>`,
+  camera: `<path d="M14 14l4-7h12l4 7z" ${G}/><rect x="4" y="13" width="40" height="29" rx="8" ${G}/><circle cx="24" cy="27" r="10" ${M}/><circle cx="21" cy="24" r="3" ${G}/>`,
+  qr: `<rect x="4" y="4" width="40" height="40" rx="9" ${G}/><path d="M11 11h11v11H11zM26 11h11v11H26zM11 26h11v11H11zM27 27h4v4h-4zM33 33h4v4h-4z" ${M}/>`,
+  phone: `<path d="M13 5l8 2 3 10-6 4c3 6 6 9 11 11l4-6 10 4 1 9c-2 5-8 6-13 4C18 38 9 28 6 16 5 10 8 6 13 5z" ${M}/>`,
+  home: `<path d="M9 22h30v21H9z" ${G}/><path d="M3 25L24 6l21 19z" ${M}/><rect x="20" y="30" width="9" height="13" ${M}/>`,
+  pin: `<path d="M24 45C12 30 8 24 8 18a16 16 0 0 1 32 0c0 6-4 12-16 27z" ${M}/><circle cx="24" cy="18" r="6" ${G}/>`,
+  file: `<path d="M10 4h19l10 10v30H10z" ${G}/><path d="M29 4v10h10z" ${M}/><path d="M17 24h15M17 32h15" fill="none" stroke="#4a0c15" stroke-width="3" stroke-linecap="round"/>`,
+  image: `<rect x="4" y="7" width="40" height="34" rx="7" ${G}/><path d="M8 37l11-15 8 10 6-6 8 11z" ${M}/><circle cx="34" cy="17" r="4" ${M}/>`
+};
+const ico = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 48 48" aria-hidden="true">${SHAPES[n]}</svg>`;
+
+/* ===== حركة الأرقام وظهور البطاقات ===== */
+const lastNum = {};
+function countUp() {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const key = el.dataset.key, to = Number(el.dataset.count), from = lastNum[key] ?? 0;
+    lastNum[key] = to;
+    if (from === to) return void (el.textContent = to);
+    const t0 = performance.now();
+    const step = t => {
+      const k = Math.min(1, (t - t0) / 600);
+      el.textContent = Math.round(from + (to - from) * k);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    el.textContent = from;
+    requestAnimationFrame(step);
+  });
+}
+const stat = (key, value, label, icon, anim, hot) =>
+  `<div class="card stat ${hot ? 'hot' : ''}">${ico(icon, anim)}<div><b data-key="${key}" data-count="${value}">${value}</b><span>${label}</span></div></div>`;
+function enter(el) { el.classList.add('enter'); setTimeout(() => el.classList.remove('enter'), 800); }
+
 function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 4500); }
 function busy(on) { $('#busy').style.display = on ? 'flex' : 'none'; }
 
@@ -105,7 +230,7 @@ async function api(action, data = {}) {
 async function run(fn) { busy(true); try { await fn(); } catch (e) { toast(e.message); } finally { busy(false); } }
 
 function modal(html) { $('#box').innerHTML = html; $('#modal').style.display = 'flex'; }
-function closeModal() { stopCam(); $('#modal').style.display = 'none'; }
+function closeModal() { clearInterval(chatTimer); openChatId = ''; stopCam(); $('#modal').style.display = 'none'; }
 function stopCam() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
 
 /* ===== الصور ===== */
@@ -194,8 +319,8 @@ function vframe(v) {
 
 /* ===== الدخول ===== */
 function showLogin() {
-  clearInterval(timer); $('#who').innerHTML = '';
-  $('#app').innerHTML = `<div class="card" style="max-width:380px;margin:30px auto"><h2>تسجيل الدخول</h2>
+  clearInterval(timer); clearInterval(inboxTimer); if ($('#modal').style.display === 'flex') closeModal(); INBOX = []; $('#who').innerHTML = '';
+  $('#app').innerHTML = `<div class="card login">${ico('scooter')}<h2>تسجيل الدخول</h2>
     <form id="f"><input id="u" placeholder="اسم المستخدم" autocomplete="username" required>
     <input id="p" type="password" placeholder="كلمة السر" autocomplete="current-password" required>
     <button class="big">دخول</button></form></div>`;
@@ -206,8 +331,12 @@ function showLogin() {
 }
 async function start() {
   ME = await api('me');
-  $('#who').innerHTML = `${esc(ME.user.name)} <button class="sm alt" onclick="passForm()">كلمة السر</button> <button class="sm alt" onclick="logout()">خروج</button>`;
+  $('#who').innerHTML = `${esc(ME.user.name)} <button class="sm alt" onclick="showInbox()">💬 <span class="count" id="total" hidden></span></button> <button class="sm alt" onclick="passForm()">كلمة السر</button> <button class="sm alt" onclick="logout()">خروج</button>`;
   clearInterval(timer);
+  clearInterval(inboxTimer);
+  lastUnread = 0;
+  loadInbox();
+  inboxTimer = setInterval(loadInbox, 20000);
   if (ME.user.role === 'kitchen') {
     const paint = () => renderKitchen($('#app')).catch(e => toast(e.message));
     await paint();
@@ -235,8 +364,8 @@ const intl = p => latin(p).replace(/^\+/, '').replace(/^00/, '').replace(/^0/, '
 function customer(o) {
   if (!o.custPhone && !o.area) return '';
   const msg = encodeURIComponent('هلا بيك، طلبك من مندي اليمن بالطريق إلك 🛵');
-  return `<div class="row" style="margin-top:6px">${o.area ? `<span>🏠 ${esc(o.area)}</span>` : ''}
-    ${o.custPhone ? `<a href="tel:${esc(o.custPhone)}"><button class="sm alt">📞 ${esc(o.custPhone)}</button></a>
+  return `<div class="row" style="margin-top:6px">${o.area ? `<span>${ico('home')} ${esc(o.area)}</span>` : ''}
+    ${o.custPhone ? `<a href="tel:${esc(o.custPhone)}"><button class="sm alt">${ico('phone')} ${esc(o.custPhone)}</button></a>
     <a target="_blank" rel="noopener" href="https://wa.me/${intl(o.custPhone)}?text=${msg}"><button class="sm alt">واتساب: طلبك بالطريق</button></a>` : ''}</div>`;
 }
 
@@ -249,12 +378,82 @@ async function renderKitchen(el, fresh = () => true) {
   if (seenKitchen && ids.some(i => !seenKitchen.includes(i))) beep();
   seenKitchen = ids;
   el.innerHTML = list.map(o => `<div class="card drv" ${edge(o.color)}><div class="row">${dot(o.color, o.name)}<b>${esc(o.name)}</b>
-    <b style="font-size:22px">طلب ${esc(o.invoiceNo)}</b><span class="badge">${t12(o.createdAt)} | ${o.waitMin} دقيقة</span></div>
-    <div class="row" style="margin-top:8px"><button class="sm alt" onclick="viewPhoto('${esc(o.photo)}')">صورة الفاتورة</button></div>
+    ${serial(o)}<b style="font-size:22px">طلب ${esc(o.invoiceNo)}</b><span class="badge">${t12(o.createdAt)} | ${o.waitMin} دقيقة</span></div>
+    <div class="row" style="margin-top:8px"><button class="sm alt" onclick="viewPhoto('${esc(o.photo)}')">صورة الفاتورة</button> ${chatBtn(o)}</div>
     ${o.readyAt ? `<p>✅ جاهز من ${t12(o.readyAt)}</p>` : `<button class="big" onclick="markReady('${o.id}')">الطلب جاهز</button>`}</div>`).join('')
     || '<div class="card">ماكو طلبات بالمطبخ هسه.</div>';
+  badges();
 }
 function markReady(orderId) { run(async () => { await api('ready', {orderId}); ME.user.role === 'kitchen' ? await renderKitchen($('#app')) : await renderAdmin(); }); }
+
+/* ===== الرقم التسلسلي والمحادثة ===== */
+const serial = o => o.serial ? `<span class="serial">#${esc(String(o.serial).padStart(4, '0'))}</span>` : '';
+const chatBtn = o => `<button class="sm alt" onclick="openChat('${esc(o.id)}')">💬 محادثة <span class="count" data-unread="${esc(o.id)}" hidden></span></button>`;
+let chatTimer = null, openChatId = '', INBOX = [], inboxTimer = null, lastUnread = 0;
+function seen() { try { return JSON.parse(localStorage.getItem('surra_seen_' + ME.user.id)) || {}; } catch (e) { return {}; } }
+function markSeen(id, n) { const s = seen(); s[id] = n; try { localStorage.setItem('surra_seen_' + ME.user.id, JSON.stringify(s)); } catch (e) {} }
+function unread(id) { const c = INBOX.find(x => x.orderId === id); return c ? Math.max(0, c.others - (seen()[id] || 0)) : 0; }
+function badges() {
+  const set = (el, n) => { el.textContent = n; el.hidden = !n; };
+  document.querySelectorAll('[data-unread]').forEach(el => set(el, unread(el.dataset.unread)));
+  const total = INBOX.reduce((s, c) => s + unread(c.orderId), 0);
+  const el = $('#total');
+  if (el) set(el, total);
+  return total;
+}
+async function loadInbox() {
+  if (!ME) return;
+  try {
+    INBOX = await api('inbox');
+    const n = badges();
+    if (n > lastUnread) { beep(); toast('💬 رسالة جديدة'); }
+    lastUnread = n;
+  } catch (e) {}
+}
+function showInbox() {
+  modal(`<h3>المحادثات</h3>${INBOX.map(c => `<div class="card" onclick="openChat('${esc(c.orderId)}')" style="cursor:pointer"><div class="row">${serial(c)}<b>${esc(c.driver)}</b><span class="count" ${unread(c.orderId) ? '' : 'hidden'}>${unread(c.orderId)}</span></div>
+    <div class="muted">${esc(c.last)} — ${t12(c.at)}</div></div>`).join('') || '<p>ماكو محادثات بعد. تبدي من زر "محادثة" على أي طلب.</p>'}
+    <button class="big alt" onclick="closeModal()">إغلاق</button>`);
+}
+function openChat(orderId) {
+  run(async () => {
+    const c = await api('chat', {orderId});
+    openChatId = orderId;
+    modal(`<h3>محادثة الطلب ${serial(c)}</h3><div class="muted" id="members"></div>
+      ${c.choices ? '<details id="pick"><summary>تحديد المشاركين</summary><div id="choices"></div><button class="sm" id="saveMembers">حفظ المشاركين</button></details>' : ''}
+      <div class="msgs" id="msgs"></div>
+      <textarea id="msg" rows="2" maxlength="500" placeholder="اكتب رسالة..."></textarea>
+      <button class="big" id="sendMsg">إرسال</button><button class="big alt" onclick="closeModal()">إغلاق</button>`);
+    if (c.choices) {
+      $('#choices').innerHTML = c.choices.map(u => `<label style="display:block"><input type="checkbox" value="${esc(u.id)}" ${u.on ? 'checked' : ''}> ${esc(u.name)} (${{manager:'إدارة',driver:'سائق',kitchen:'مطبخ'}[u.role]})</label>`).join('') || '<p class="muted">ماكو مستخدمين تضيفهم.</p>';
+      $('#saveMembers').onclick = () => run(async () => {
+        const d = await api('chatMembers', {orderId, ids: [...document.querySelectorAll('#choices input:checked')].map(i => i.value)});
+        $('#pick').open = false; paintChat(orderId, d); toast('انحفظ ✅');
+      });
+    }
+    $('#sendMsg').onclick = () => run(async () => {
+      const text = $('#msg').value.trim();
+      if (!text) return;
+      const d = await api('send', {orderId, text});
+      $('#msg').value = ''; paintChat(orderId, d);
+    });
+    paintChat(orderId, c);
+    clearInterval(chatTimer);
+    chatTimer = setInterval(async () => { try { const d = await api('chat', {orderId}); if (openChatId === orderId) paintChat(orderId, d); } catch (e) {} }, 8000);
+  });
+}
+function paintChat(orderId, c) {
+  const box = $('#msgs');
+  if (!box) return;
+  $('#members').textContent = 'المشاركين: ' + c.members.join('، ');
+  if (box.dataset.n !== String(c.messages.length)) {
+    box.dataset.n = c.messages.length;
+    box.innerHTML = c.messages.map(m => `<div class="msg ${m.userId === c.me ? 'mine' : ''}"><small>${esc(m.name)} • ${t12(m.at)}</small>${esc(m.text)}</div>`).join('') || '<p class="muted">ابدي المحادثة.</p>';
+    box.scrollTop = box.scrollHeight;
+  }
+  markSeen(orderId, c.messages.filter(m => m.userId !== c.me).length);
+  badges();
+}
 
 /* ===== شاشة السائق ===== */
 function renderDriver() {
@@ -264,19 +463,22 @@ function renderDriver() {
   if (u.status === 'waiting') h += `<div class="pos">${ME.position}</div><div>دورك بالسرة</div>`;
   h += `<div class="muted" style="margin-top:8px">السرة: ${ME.queue.map((n, i) => (i + 1) + '. ' + esc(n)).join(' ، ') || 'فارغة'}</div></div>`;
   h += os.map(o => `<div class="card ${o.late ? 'late' : ''}">
-    <div class="row"><b>طلب ${esc(o.invoiceNo)}</b><span class="badge">${OST[o.status]}</span>
+    <div class="row">${serial(o)}<b>طلب ${esc(o.invoiceNo)}</b><span class="badge">${OST[o.status]}</span>
     ${o.pickedAt ? `<span>${o.late ? '⚠️ متأخر: ' : ''}${o.minutes} دقيقة</span>` : ''}</div>
     ${o.status === 'invoice' && o.readyAt ? '<p style="color:var(--green);font-weight:700">✅ الأكل جاهز بالمطبخ</p>' : ''}
     ${customer(o)}
-    <button class="big" onclick="orderStep('${o.id}','${o.status === 'invoice' ? 'pickup' : 'deliver'}')">📷 ${o.status === 'invoice' ? 'استلمت الأكل من المطبخ' : 'سلّمت للزبون'}</button>
-    <button class="sm alt" onclick="problemForm('${o.id}')">أكو مشكلة</button></div>`).join('');
-  if (u.status === 'off') h += `<button class="big" onclick="scanDo('checkin')">امسح باركود الحضور</button>`;
-  if (u.status === 'waiting' || collecting) h += `<button class="big ${collecting ? 'alt' : ''}" onclick="newOrder()">📷 ${collecting ? 'إضافة طلب ثاني لنفس المشوار' : 'استلام فاتورة'}</button>`;
-  if (u.status === 'returning' || (u.status === 'delivering' && !collecting)) h += `<button class="big" onclick="scanDo('returnScan')">امسح باركود الباب الخلفي</button>`;
+    <button class="big" onclick="orderStep('${o.id}','${o.status === 'invoice' ? 'pickup' : 'deliver'}')">${ico('camera')} ${o.status === 'invoice' ? 'استلمت الأكل من المطبخ' : 'سلّمت للزبون'}</button>
+    <button class="sm alt" onclick="problemForm('${o.id}')">أكو مشكلة</button> ${chatBtn(o)}</div>`).join('');
+  if (u.status === 'off') h += `<button class="big" onclick="scanDo('checkin')">${ico('qr')} امسح باركود الحضور</button>`;
+  if (u.status === 'waiting' || collecting) h += `<button class="big ${collecting ? 'alt' : ''}" onclick="newOrder()">${ico('camera')} ${collecting ? 'إضافة طلب ثاني لنفس المشوار' : 'استلام فاتورة'}</button>`;
+  if (u.status === 'returning' || (u.status === 'delivering' && !collecting)) h += `<button class="big" onclick="scanDo('returnScan')">${ico('qr')} امسح باركود الباب الخلفي</button>`;
   if (u.status === 'waiting') h += `<button class="big alt" onclick="act('breakStart')">استراحة</button>`;
   if (u.status === 'break') h += `<button class="big" onclick="act('breakEnd',true)">رجعت من الاستراحة</button>`;
   if (['waiting', 'returning', 'break'].includes(u.status)) h += `<button class="big alt" onclick="if(confirm('تريد تنصرف؟'))act('checkout')">انصراف</button>`;
   $('#app').innerHTML = h;
+  badges();
+  const key = u.status + '|' + os.map(o => o.id + o.status).join();
+  if ($('#app').dataset.key !== key) { $('#app').dataset.key = key; enter($('#app')); }
 }
 function update(data) { ME = data; renderDriver(); toast('تم ✅'); }
 function act(action, needLoc) { run(async () => update(await api(action, needLoc ? {loc: await getLoc()} : {}))); }
@@ -287,7 +489,7 @@ async function scanDo(action) {
 async function newOrder() {
   modal(`<h3>فاتورة جديدة</h3><input id="no" inputmode="numeric" placeholder="رقم الفاتورة (اختياري)">
     <input id="cp" inputmode="tel" placeholder="رقم الزبون (اختياري)"><input id="ar" placeholder="المنطقة / العنوان (اختياري)">
-    <button class="big" id="ok">📷 صوّر الفاتورة</button><button class="big alt" onclick="closeModal()">إلغاء</button>`);
+    <button class="big" id="ok">${ico('camera')} صوّر الفاتورة</button><button class="big alt" onclick="closeModal()">إلغاء</button>`);
   $('#ok').onclick = async () => {
     const no = $('#no').value, custPhone = latin($('#cp').value), area = $('#ar').value, f = await pickFile('environment');
     if (!f) return;
@@ -322,26 +524,27 @@ function tabs() {
 function go(t) { tab = t; renderAdmin(); }
 async function renderAdmin() {
   if (!$('#view')) $('#app').innerHTML = '<div class="tabs" id="tabs"></div><div id="view"></div>';
-  $('#tabs').innerHTML = tabs().map(t => `<button class="${t[0] === tab ? '' : 'alt'}" onclick="go('${t[0]}')">${t[1]}</button>`).join('');
+  $('#tabs').innerHTML = tabs().map(t => `<button class="${t[0] === tab ? '' : 'alt'}" onclick="go('${t[0]}')">${ico(t[0] === 'report' ? 'report' : t[0])}<span>${t[1]}</span></button>`).join('');
   if (!tab) return $('#view').innerHTML = '<div class="card">ما عندك أي صلاحية بعد.</div>';
   const mine = ++rendering, t = tab;
-  if ($('#view').dataset.tab !== t) { $('#view').innerHTML = '<div class="card">دا يحمّل...</div>'; $('#view').dataset.tab = t; }
-  try { await VIEWS[t](() => mine === rendering); } catch (e) { toast(e.message); }
+  const isNew = $('#view').dataset.tab !== t;
+  if (isNew) { $('#view').innerHTML = '<div class="card">دا يحمّل...</div>'; $('#view').dataset.tab = t; }
+  try { await VIEWS[t](() => mine === rendering); if (isNew && mine === rendering) enter($('#view')); } catch (e) { toast(e.message); }
 }
 function show(fresh, html) { if (fresh()) $('#view').innerHTML = html; }
 const photoLinks = o => Object.entries(o.photos).filter(p => p[1]).map(p => `<button class="sm alt" onclick="viewPhoto('${esc(p[1])}')">صورة ${p[0]}</button>`).join(' ');
-const mapLink = o => o.lat ? ` <a target="_blank" rel="noopener" href="https://maps.google.com/?q=${encodeURIComponent(o.lat + ',' + o.lng)}">📍 موقع التسليم</a>` : '';
+const mapLink = o => o.lat ? ` <a target="_blank" rel="noopener" href="https://maps.google.com/?q=${encodeURIComponent(o.lat + ',' + o.lng)}">${ico('pin')} موقع التسليم</a>` : '';
 function viewPhoto(id) { run(async () => { const src = await api('photo', {fileId: id}); modal(`<img src="${src}"><button class="big" onclick="closeModal()">إغلاق</button>`); }); }
 function beep() {
   try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(); o.connect(a.destination); o.frequency.value = 880; o.start(); o.stop(a.currentTime + .6); } catch (e) {}
 }
 function orderCard(o) {
   return `<div class="card ${o.late && o.status === 'picked' ? 'late' : ''}">
-    <div class="row"><b>طلب ${esc(o.invoiceNo)}</b><span class="badge">${OST[o.status]}</span>
+    <div class="row">${serial(o)}<b>طلب ${esc(o.invoiceNo)}</b><span class="badge">${OST[o.status]}</span>
     ${o.pickedAt ? `<span>${o.late ? '⚠️ ' : ''}${o.minutes} دقيقة</span>` : ''}${mapLink(o)}</div>
     <div class="muted">${o.createdAt.slice(0, 10)} | فاتورة ${t12(o.createdAt)}${o.pickedAt ? ' | مطبخ ' + t12(o.pickedAt) : ''}${o.deliveredAt ? ' | تسليم ' + t12(o.deliveredAt) : ''} ${o.note ? '— ' + esc(o.note) : ''}</div>
     ${customer(o)}
-    <div class="row">${photoLinks(o)} ${['invoice','picked'].includes(o.status) && can('orders') ? `<button class="sm" onclick="cancelOrder('${o.id}')">إلغاء الطلب</button>` : ''}</div></div>`;
+    <div class="row">${chatBtn(o)} ${photoLinks(o)} ${['invoice','picked'].includes(o.status) && can('orders') ? `<button class="sm" onclick="cancelOrder('${o.id}')">إلغاء الطلب</button>` : ''}</div></div>`;
 }
 
 /* ===== الفلترة ===== */
@@ -395,16 +598,25 @@ const VIEWS = {
       const order = {waiting:0, preparing:1, delivering:2, returning:3, break:4, off:5};
       const list = [...b.drivers].sort((a, z) => order[a.status] - order[z.status] || a.position - z.position)
         .filter(d => (!f.driver || d.id === f.driver) && (!f.status || (f.status === 'late' ? d.orders.some(o => o.late) : d.status === f.status))
-          && (!f.q || (d.name + ' ' + d.phone + ' ' + d.orders.map(o => o.invoiceNo).join(' ')).includes(f.q)));
+          && (!f.q || (d.name + ' ' + d.phone + ' ' + d.orders.map(o => '#' + String(o.serial).padStart(4, '0') + ' ' + o.invoiceNo).join(' ')).includes(f.q)));
       const count = s => b.drivers.filter(d => d.status === s).length;
-      $('#list').innerHTML = `<div class="card row">${Object.keys(ST).map(s => `<span class="badge st-${s}">${ST[s]}: ${count(s)}</span>`).join('')}
-        ${late ? `<b style="color:var(--red)">⚠️ طلبات متأخرة: ${late}</b>` : ''}</div>` +
+      const open = b.drivers.flatMap(d => d.orders.map(o => ({...o, driver: d.name})));
+      const alerts = open.filter(o => o.late || o.note);
+      $('#list').innerHTML = `<div class="stats">
+        ${stat('present', b.drivers.length - count('off'), 'السواق الحاضرين', 'users', 'a-float')}
+        ${stat('road', open.filter(o => o.status === 'picked').length, 'طلبات بالطريق', 'scooter', 'a-drive')}
+        ${stat('late', late, 'طلبات متأخرة', 'clock', 'a-ring', late > 0)}
+        ${stat('alerts', alerts.length, 'تنبيهات مهمة', 'bell', 'a-ring', alerts.length > 0)}</div>` +
+        (alerts.length ? `<div class="card alerts">${alerts.map(o => `<p class="row">${ico('bell')}<b>${esc(o.driver)}</b> ${serial(o)} طلب ${esc(o.invoiceNo)}${o.late ? ` — متأخر ${o.minutes} دقيقة` : ''}${o.note ? ' — ' + esc(o.note) : ''}</p>`).join('')}</div>` : '') +
+        `<div class="card row">${Object.keys(ST).map(s => `<span class="badge st-${s}">${ST[s]}: ${count(s)}</span>`).join('')}</div><div class="grid">` +
         (list.map(d => `<div class="card drv ${d.orders.some(o => o.late) ? 'late' : ''}" ${edge(d.color)}><div class="row">
           ${d.position ? `<b style="font-size:24px">${d.position}</b>` : ''}${dot(d.color, d.name)}<b>${esc(d.name)}</b><span class="badge st-${d.status}">${ST[d.status]}</span>
           <span class="muted">${esc(d.phone)}</span>
           ${d.photoId ? `<button class="sm alt" onclick="viewPhoto('${esc(d.photoId)}')">صورته</button>` : ''}
           ${d.status !== 'off' && !d.orders.length && can('orders') ? `<button class="sm alt" onclick="forceOff('${d.id}')">تسجيل انصراف</button>` : ''}</div>
-          ${d.orders.map(orderCard).join('')}</div>`).join('') || '<div class="card">ماكو سواق يطابقون الفلترة.</div>');
+          ${d.orders.map(orderCard).join('')}</div>`).join('') || '<div class="card">ماكو سواق يطابقون الفلترة.</div>') + '</div>';
+      countUp();
+      badges();
     };
     bar('board', sel('driver', 'السائق', []) + sel('status', 'الحالة', [...Object.entries(ST), ['late', 'المتأخرين']]) + search('اسم، موبايل، رقم فاتورة'), paint);
     const b = await api('board');
@@ -429,10 +641,11 @@ const VIEWS = {
       const f = filt('orders');
       if (!$('#list')) return;
       const list = (VIEWS.data.orders || []).filter(o => (!f.driver || o.userId === f.driver) && (!f.status || (f.status === 'late' ? o.late : o.status === f.status))
-        && (!f.q || (o.invoiceNo + ' ' + o.name + ' ' + o.note + ' ' + o.custPhone + ' ' + o.area).includes(f.q)));
+        && (!f.q || ('#' + String(o.serial).padStart(4, '0') + ' ' + o.invoiceNo + ' ' + o.name + ' ' + o.note + ' ' + o.custPhone + ' ' + o.area).includes(f.q)));
       $('#list').innerHTML = groups(list, l => l.map(orderCard).join(''), 'طلب');
+      badges();
     };
-    bar('orders', dates() + sel('driver', 'السائق', []) + sel('status', 'حالة الطلب', [...Object.entries(OST), ['late', 'المتأخرة']]) + search('فاتورة، رقم زبون، منطقة'),
+    bar('orders', dates() + sel('driver', 'السائق', []) + sel('status', 'حالة الطلب', [...Object.entries(OST), ['late', 'المتأخرة']]) + search('تسلسلي، فاتورة، رقم زبون، منطقة'),
       k => k === 'from' || k === 'to' ? run(load) : paint());
     await load();
   },
@@ -450,9 +663,9 @@ const VIEWS = {
       const f = filt('log');
       if (!$('#list')) return;
       const list = (VIEWS.data.log || []).filter(l => (!f.driver || l.userId === f.driver) && (!f.action || l.action === f.action)
-        && (!f.q || (l.action + ' ' + l.details + ' ' + l.by).includes(f.q)));
-      $('#list').innerHTML = groups(list, rows => `<div class="scroll"><table><tr><th>التاريخ</th><th>الوقت</th><th>الحركة</th><th>دقائق</th><th>تفاصيل</th><th>بواسطة</th></tr>
-        ${rows.map(l => `<tr><td>${l.at.slice(5, 10)}</td><td>${t12(l.at)}</td><td>${esc(l.action)}</td><td>${esc(l.minutes)}</td><td>${esc(l.details.replace(/ ?\[صورة:[^\]]*\]/, ' 📷'))}</td><td>${esc(l.by)}</td></tr>`).join('')}</table></div>`, 'حركة');
+        && (!f.q || (l.action + ' ' + l.details + ' ' + l.by + ' #' + String(l.serial).padStart(4, '0')).includes(f.q)));
+      $('#list').innerHTML = groups(list, rows => `<div class="scroll"><table><tr><th>التاريخ</th><th>الوقت</th><th>الطلب</th><th>الحركة</th><th>دقائق</th><th>تفاصيل</th><th>بواسطة</th></tr>
+        ${rows.map(l => `<tr><td>${l.at.slice(5, 10)}</td><td>${t12(l.at)}</td><td>${l.serial ? serial(l) : '-'}</td><td>${esc(l.action)}</td><td>${esc(l.minutes)}</td><td>${esc(l.details.replace(/ ?\[صورة:[^\]]*\]/, ' 📷'))}</td><td>${esc(l.by)}</td></tr>`).join('')}</table></div>`, 'حركة');
     };
     bar('log', dates() + sel('driver', 'السائق', []) + sel('action', 'نوع الحركة', []) + search('تفاصيل'),
       k => k === 'from' || k === 'to' ? run(load) : paint());
@@ -472,8 +685,8 @@ const VIEWS = {
       if (!r || !$('#list')) return;
       const list = r.drivers.filter(d => !f.driver || d.id === f.driver);
       if (!list.length) return $('#list').innerHTML = '<div class="card">ماكو بيانات بهاي الفترة.</div>';
-      const buttons = id => `<div class="row"><button class="sm" onclick="exportReport('image','${id}')">🖼️ صورة</button>
-        <button class="sm" onclick="exportReport('file','${id}')">📄 ملف Excel</button>
+      const buttons = id => `<div class="row"><button class="sm" onclick="exportReport('image','${id}')">${ico('image')} صورة</button>
+        <button class="sm" onclick="exportReport('file','${id}')">${ico('file')} ملف Excel</button>
         <button class="sm alt" onclick="exportReport('share','${id}')">مشاركة الصورة</button>
         <button class="sm alt" onclick="exportReport('text','${id}')">نص واتساب</button></div>`;
       $('#list').innerHTML = (f.driver ? '' : `<div class="card"><b>تقرير الكل</b>${buttons('')}</div>`) +
@@ -548,7 +761,7 @@ function userForm(id) {
     <label id="clr">لون السائق<input type="color" id="co" value="${safeColor(u.color || '#1e88e5')}" style="height:46px"></label>
     <div id="perms">${Object.entries(P).map(([k, v]) => `<label style="display:block"><input type="checkbox" value="${k}" ${u.perms.includes(k) ? 'checked' : ''}>${v}</label>`).join('')}</div>
     <p><label><input type="checkbox" id="ac" ${u.active ? 'checked' : ''}>الحساب فعال</label></p>
-    <button class="alt" id="pic">📷 صورة المستخدم</button>
+    <button class="alt" id="pic">${ico('camera')} صورة المستخدم</button>
     <button class="big" id="ok">حفظ</button><button class="big alt" onclick="closeModal()">إلغاء</button>`);
   let colorTouched = !!u.color;
   $('#co').onchange = () => colorTouched = true;
